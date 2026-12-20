@@ -79,7 +79,8 @@ function bell(t, freq, dur, gain = 0.25) {
 }
 
 // --- the sounds ------------------------------------------------------------
-const sounds = {
+// base set (christmas bells). other themes override some names below; anything they leave out falls back to this set.
+const base = {
   // game-show buzz-in: punchy square blip with a downward bend
   buzz(t) {
     tone(t, 440, 0.4, { type: "sawtooth", gain: 0.25, to: 330 });
@@ -140,13 +141,74 @@ const sounds = {
   pop(t) {
     tone(t, 700, 0.09, { gain: 0.3, attack: 0.002, to: 250 });
   },
+  // round-end podium sting: three rising notes, then a chord
+  sting(t) {
+    [392, 523.25, 659.25].forEach((f, i) => bell(t + i * 0.16, f, 0.6, 0.16));
+    [523.25, 659.25, 783.99].forEach((f) => tone(t + 0.55, f, 1.1, { type: "triangle", gain: 0.12 }));
+  },
+  // a reaction landing on the tv
+  react(t) { tone(t, 880, 0.1, { gain: 0.12, attack: 0.002, to: 1320 }); },
+  // an award card turning up
+  award(t) { bell(t, 1046.5, 0.8, 0.16); bell(t + 0.12, 1568, 1.0, 0.14); },
 };
 
+// lab: calm terminal blips (sine and triangle, pentatonic)
+const lab = {
+  buzz(t) { tone(t, 330, 0.25, { type: "square", gain: 0.12, to: 247 }); tone(t, 165, 0.25, { type: "triangle", gain: 0.2 }); },
+  wrong(t) { tone(t, 196, 0.2, { type: "triangle", gain: 0.3, to: 130 }); tone(t + 0.2, 147, 0.3, { type: "triangle", gain: 0.3, to: 98 }); },
+  right(t) { tone(t, 880, 0.22, { type: "triangle", gain: 0.22 }); tone(t + 0.12, 1318.5, 0.5, { type: "triangle", gain: 0.2 }); tone(t + 0.12, 2637, 0.2, { gain: 0.04 }); },
+  reveal(t) { noise(t, 0.35, { filter: "bandpass", f0: 300, f1: 2400, q: 3, gain: 0.14, attack: 0.15 }); [659.25, 880, 1318.5].forEach((f, i) => tone(t + 0.3 + i * 0.07, f, 0.3, { type: "triangle", gain: 0.1 })); },
+  fanfare(t) { [440, 554.37, 659.25, 880].forEach((f, i) => tone(t + i * 0.12, f, 0.3, { type: "triangle", gain: 0.2 })); [440, 554.37, 659.25].forEach((f) => tone(t + 0.5, f, 1.3, { type: "triangle", gain: 0.12 })); },
+  chime(t) { [880, 1318.5].forEach((f, i) => tone(t + i * 0.09, f, 0.5, { gain: 0.12 })); },
+  pop(t) { tone(t, 520, 0.07, { type: "triangle", gain: 0.25, attack: 0.002, to: 300 }); },
+  sting(t) { [329.63, 440, 554.37].forEach((f, i) => tone(t + i * 0.15, f, 0.4, { type: "triangle", gain: 0.2 })); [440, 554.37, 659.25].forEach((f) => tone(t + 0.5, f, 1, { type: "triangle", gain: 0.1 })); },
+  award(t) { tone(t, 988, 0.3, { type: "triangle", gain: 0.16 }); tone(t + 0.1, 1480, 0.6, { type: "triangle", gain: 0.14 }); },
+};
+// halloween: minor, hollow, a little creaky
+const halloween = {
+  buzz(t) { tone(t, 220, 0.4, { type: "sawtooth", gain: 0.16, to: 147 }); tone(t, 110, 0.4, { type: "square", gain: 0.1, to: 73 }); },
+  wrong(t) { tone(t, 130, 0.5, { type: "sawtooth", gain: 0.2, to: 65 }); tone(t + 0.05, 138, 0.5, { type: "sawtooth", gain: 0.12, to: 69 }); },
+  right(t) { bell(t, 698.46, 0.7, 0.2); bell(t + 0.15, 830.6, 1.2, 0.2); },
+  reveal(t) { noise(t, 0.6, { filter: "bandpass", f0: 200, f1: 1800, q: 4, gain: 0.2, attack: 0.3 }); [440, 523.25, 622.25].forEach((f, i) => tone(t + 0.45 + i * 0.1, f, 0.6, { type: "triangle", gain: 0.1 })); },
+  fanfare(t) { [220, 261.63, 329.63, 440].forEach((f, i) => tone(t + i * 0.18, f, 0.5, { type: "triangle", gain: 0.2 })); [220, 261.63, 329.63].forEach((f) => tone(t + 0.8, f, 1.6, { type: "sawtooth", gain: 0.06 })); bell(t + 0.8, 880, 1.6, 0.1); },
+  chime(t) { bell(t, 523.25, 0.9, 0.12); bell(t + 0.2, 622.25, 1.0, 0.1); },
+  pop(t) { tone(t, 330, 0.12, { type: "triangle", gain: 0.25, to: 140 }); },
+  sting(t) { [220, 261.63, 311.13].forEach((f, i) => bell(t + i * 0.18, f * 2, 0.8, 0.14)); [220, 261.63, 329.63].forEach((f) => tone(t + 0.6, f, 1.2, { type: "triangle", gain: 0.12 })); },
+  award(t) { bell(t, 622.25, 1.0, 0.15); bell(t + 0.15, 932.33, 1.2, 0.12); },
+};
+// birthday: bright blips and party-horn slides
+const birthday = {
+  buzz(t) { tone(t, 600, 0.2, { type: "square", gain: 0.14, to: 900 }); tone(t + 0.1, 900, 0.25, { type: "square", gain: 0.12 }); },
+  wrong(t) { tone(t, 400, 0.2, { type: "square", gain: 0.12, to: 200 }); tone(t + 0.22, 300, 0.3, { type: "square", gain: 0.12, to: 120 }); },
+  right(t) { [784, 988, 1175, 1568].forEach((f, i) => tone(t + i * 0.07, f, 0.35, { type: "triangle", gain: 0.18 })); },
+  reveal(t) { tone(t, 300, 0.4, { type: "sawtooth", gain: 0.1, to: 1200 }); noise(t + 0.3, 0.25, { filter: "highpass", f0: 5000, gain: 0.15 }); [1318, 1760, 2093].forEach((f, i) => tone(t + 0.35 + i * 0.06, f, 0.3, { gain: 0.1 })); },
+  fanfare(t) { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(t + i * 0.1, f, 0.3, { type: "square", gain: 0.1 })); [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(t + 0.6, f, 1.3, { type: "triangle", gain: 0.14 })); noise(t + 0.6, 0.5, { filter: "highpass", f0: 4000, gain: 0.2 }); },
+  chime(t) { [1046.5, 1318.5, 1568].forEach((f, i) => tone(t + i * 0.06, f, 0.3, { type: "triangle", gain: 0.12 })); },
+  pop(t) { noise(t, 0.05, { filter: "bandpass", f0: 1200, q: 1, gain: 0.3 }); tone(t, 500, 0.06, { gain: 0.2, to: 200 }); },
+  sting(t) { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(t + i * 0.1, f, 0.35, { type: "square", gain: 0.1 })); noise(t + 0.4, 0.4, { filter: "highpass", f0: 5000, gain: 0.18 }); },
+  award(t) { [1046.5, 1568, 2093].forEach((f, i) => tone(t + i * 0.07, f, 0.4, { type: "triangle", gain: 0.14 })); },
+};
+// pub: glass clinks and warm low notes
+const clink = (t, f, g = 0.18) => { tone(t, f, 0.9, { gain: g }); tone(t, f * 2.32, 0.5, { gain: g * 0.5 }); tone(t, f * 4.1, 0.25, { gain: g * 0.25 }); };
+const pub = {
+  buzz(t) { tone(t, 196, 0.3, { type: "triangle", gain: 0.3, to: 150 }); noise(t, 0.05, { filter: "bandpass", f0: 900, q: 2, gain: 0.2 }); },
+  wrong(t) { tone(t, 147, 0.3, { type: "triangle", gain: 0.35, to: 98 }); tone(t + 0.28, 123, 0.45, { type: "triangle", gain: 0.35, to: 82 }); },
+  right(t) { clink(t, 2093); clink(t + 0.13, 2637); },
+  reveal(t) { noise(t, 0.4, { filter: "bandpass", f0: 500, f1: 3000, q: 1.5, gain: 0.14, attack: 0.18 }); clink(t + 0.35, 2349, 0.14); },
+  fanfare(t) { [[261.63, 329.63, 392], [293.66, 369.99, 440], [329.63, 415.3, 493.88]].forEach((c, i) => c.forEach((f) => tone(t + i * 0.3, f, 0.9, { type: "triangle", gain: 0.14 }))); clink(t + 0.9, 2093, 0.16); clink(t + 1.05, 3136, 0.12); },
+  chime(t) { clink(t, 2349, 0.13); },
+  pop(t) { tone(t, 600, 0.09, { type: "triangle", gain: 0.25, to: 220 }); },
+  sting(t) { clink(t, 1568, 0.14); clink(t + 0.18, 1976, 0.14); clink(t + 0.36, 2349, 0.14); [261.63, 329.63, 392].forEach((f) => tone(t + 0.6, f, 1.0, { type: "triangle", gain: 0.12 })); },
+  award(t) { clink(t, 2093, 0.14); clink(t + 0.1, 3136, 0.1); },
+};
+const SETS = { lab, halloween, birthday, pub };
+const themeNow = () => { try { return (window.BuzzTheme && window.BuzzTheme.current()) || document.documentElement.getAttribute("data-theme") || "lab"; } catch (e) { return "lab"; } };
+const pickSound = name => { const set = SETS[themeNow()]; return (set && set[name]) || base[name]; };
+
 export function play(name, opts) {
-  return; // sounds are switched off for the whole quiz
   try {
     if (muted || !ctx || !master || ctx.state !== "running") return;
-    const fn = sounds[name];
+    const fn = pickSound(name);
     if (!fn) return;
     const delay = (opts && Number(opts.delay)) || 0;
     fn(ctx.currentTime + 0.01 + Math.max(0, delay));

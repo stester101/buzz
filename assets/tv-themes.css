@@ -1,1 +1,90 @@
-/* buzz tv scenery and show styling per theme (owner: Agent J). */
+/* buzz tv scenery and show styling per theme (owner: show). linked from host.html.
+   christmas keeps the aurora, snow, village and elf drawn by host.html. every other theme gets #tvscene (assets/tv-scene.js). */
+
+/* ---- hide the christmas scenery everywhere else; show #tvscene only on the tv ---- */
+#tvscene{display:none}
+body.tvmode #tvscene{display:block;position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--surface,#0F1115)}
+html:not([data-theme="christmas"]) #sky,html:not([data-theme="christmas"]) #snow,html:not([data-theme="christmas"]) .cast,html:not([data-theme="christmas"]) .holly{display:none!important}
+html[data-theme="christmas"] #tvscene{display:none!important}
+html:not([data-theme="christmas"]) body.tvmode{background:var(--surface,#0F1115)}
+/* type on the tv: inconsolata for display, mulish for sentences (christmas keeps its own fonts) */
+html:not([data-theme="christmas"]) #tv{--display:var(--font-mono);--body:var(--font-body);font-family:var(--font-body)}
+html:not([data-theme="christmas"]) #tv :is(h1,h2,.tvh,.qtitle,.qq){font-weight:600}
+html:not([data-theme="christmas"]) #tv .qcenter{text-shadow:none}
+/* brand prompt on titles */
+html:not([data-theme="christmas"]) #tv :is(.qtitle,.tvh)::before{content:"> ";color:var(--brand);font-weight:700}
+html:not([data-theme="christmas"]) #tv .qtitle.sm::before{content:"> "}
+html:not([data-theme="christmas"]) #tv :is(.tvh em,.qq em){font-style:normal;color:var(--brand)}
+
+.sc-vig{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 40%,transparent 55%,rgba(0,0,0,.45))}
+.sc-svg{position:absolute;inset:0;width:100%;height:100%}
+.sc-svg.top{height:12vh;top:0}
+
+/* ---- lab: calm grid, faint brand glow, a big blinking prompt ---- */
+.t-lab .sc-glow{position:absolute;inset:0;background:radial-gradient(60% 50% at 14% -6%,var(--glow),transparent 70%),radial-gradient(46% 42% at 96% 104%,var(--spot),transparent 70%)}
+.t-lab .sc-grid{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(90% 80% at 50% 45%,#000 30%,transparent 100%);mask-image:radial-gradient(90% 80% at 50% 45%,#000 30%,transparent 100%)}
+.t-lab .sc-scan{position:absolute;left:0;right:0;height:22vh;top:-22vh;background:linear-gradient(transparent,color-mix(in srgb,var(--brand) 5%,transparent),transparent)}
+
+/* ---- halloween: moon, bats, fog ---- */
+.sc-sky.hw{position:absolute;inset:0;background:radial-gradient(70% 55% at 80% 18%,rgba(246,233,200,.12),transparent 70%),linear-gradient(180deg,#0E0A14 0%,#1A1022 55%,#2B1420 100%)}
+.sc-tw{fill:#F2EAE0;opacity:.7}
+.sc-bats{position:absolute;inset:0}
+.sc-bat{position:absolute;left:-90px;top:var(--y);width:calc(64px * var(--s) * 1.4);color:#0A070C;opacity:.9}
+.sc-fog{position:absolute;left:-30%;width:160%;height:34vh;background:radial-gradient(50% 50% at 50% 50%,rgba(190,170,200,.16),transparent 70%);filter:blur(20px)}
+.sc-fog.f1{bottom:-6vh}.sc-fog.f2{bottom:6vh;height:26vh;opacity:.8}.sc-fog.f3{bottom:-12vh;height:40vh;opacity:.7}
+
+/* ---- birthday: bunting, balloons, confetti ---- */
+.sc-sky.bd{position:absolute;inset:0;background:linear-gradient(180deg,#0D1322,#1A2238 70%,#22304F)}
+.t-birthday .sc-glow{position:absolute;inset:0;background:radial-gradient(50% 45% at 50% 100%,rgba(255,201,74,.16),transparent 70%)}
+.sc-balloons{position:absolute;inset:0}
+.sc-balloon{position:absolute;left:var(--x);bottom:-30vh;width:calc(5.4vw * var(--s));opacity:.9}
+.sc-conf{position:absolute;inset:0;overflow:hidden}
+.sc-conf i{position:absolute;top:-4vh;width:var(--w);height:var(--h);background:var(--c);opacity:.75;border-radius:2px}
+
+/* ---- pub: warm bokeh and a chalkboard feel ---- */
+.sc-sky.pb{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%,#2A1F14,#14110D 80%)}
+.sc-chalk{position:absolute;inset:0;background:radial-gradient(40% 30% at 22% 28%,rgba(241,233,218,.05),transparent 70%),radial-gradient(34% 26% at 78% 70%,rgba(241,233,218,.04),transparent 70%),repeating-linear-gradient(115deg,rgba(241,233,218,.012) 0 2px,transparent 2px 7px)}
+.sc-bokeh i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--c),transparent 68%);opacity:var(--o);filter:blur(1.5px)}
+.sc-doodle{opacity:.22}
+.sc-frame{position:absolute;inset:0;border:clamp(10px,1.1vw,22px) solid #3A2A1A;border-image:linear-gradient(135deg,#5A4128,#2E2012 50%,#4A3420) 1;box-shadow:inset 0 0 0 2px rgba(241,233,218,.08),inset 0 0 60px rgba(0,0,0,.55)}
+
+/* ---- motion (all of it off under reduced motion; the scenes still look right standing still) ---- */
+@media (prefers-reduced-motion:no-preference){
+    .t-lab .sc-scan{animation:scscan 18s linear infinite}
+  .t-lab .sc-glow{animation:scbreathe 12s ease-in-out infinite alternate}
+  .sc-tw{animation:sctw 4s ease-in-out infinite alternate;animation-delay:var(--dl)}
+  .sc-bat{animation:scfly var(--d) linear infinite;animation-delay:var(--dl)}
+  .sc-bat .wing{transform-box:fill-box;animation:scflap .32s ease-in-out infinite alternate}
+  .sc-bat .wl{transform-origin:100% 50%}.sc-bat .wr{transform-origin:0 50%}
+  .sc-fog.f1{animation:scfog 46s ease-in-out infinite alternate}.sc-fog.f2{animation:scfog 62s ease-in-out infinite alternate-reverse}.sc-fog.f3{animation:scfog 38s ease-in-out infinite alternate}
+  .sc-balloon{animation:scrise var(--d) linear infinite;animation-delay:var(--dl)}
+  .sc-conf i{animation:scfall var(--d) linear infinite;animation-delay:var(--dl)}
+  .sc-bokeh i{animation:scdrift var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+}
+@keyframes scblink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@keyframes scscan{to{transform:translateY(150vh)}}
+@keyframes scbreathe{to{opacity:.6}}
+@keyframes sctw{to{opacity:.15}}
+@keyframes scfly{0%{transform:translateX(0) translateY(0)}25%{transform:translateX(30vw) translateY(-4vh)}50%{transform:translateX(60vw) translateY(3vh)}75%{transform:translateX(90vw) translateY(-5vh)}100%{transform:translateX(125vw) translateY(0)}}
+@keyframes scflap{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
+@keyframes scfog{from{transform:translateX(-6%)}to{transform:translateX(8%)}}
+@keyframes scrise{0%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-70vh) rotate(3deg)}100%{transform:translateY(-150vh) rotate(-3deg)}}
+@keyframes scfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),112vh) rotate(var(--r))}}
+@keyframes scdrift{from{transform:translate(0,0) scale(1)}to{transform:translate(2.5vw,-3vh) scale(1.12)}}
+
+/* ---- reactions floating up the tv ---- */
+.tvreact{position:fixed;z-index:46;bottom:-6vh;left:var(--x);display:flex;align-items:center;gap:.5em;padding:.3em .9em .3em .6em;border-radius:999px;background:color-mix(in srgb,var(--surface-raised,#171A20) 90%,transparent);border:2px solid var(--c);color:var(--ink,#EEEBE4);font-family:var(--font-mono,monospace);font-weight:600;font-size:clamp(16px,1.7vw,32px);pointer-events:none;box-shadow:0 8px 28px rgba(0,0,0,.4);animation:tvrise var(--d,3.4s) cubic-bezier(.2,.7,.3,1) forwards;will-change:transform}
+.tvreact svg{width:1.5em;height:1.5em;color:var(--c);flex:none}
+.tvreact small{font-size:.7em;color:var(--ink-muted,#9AA0AB);font-weight:500}
+@keyframes tvrise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1;transform:translate(0,-6vh) scale(1.1)}60%{transform:translate(var(--sx,2vw),-52vh) scale(1)}100%{transform:translate(calc(var(--sx,2vw) * -1),-98vh) scale(.95);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tvreact{animation:tvfade 3s linear forwards;bottom:18vh}@keyframes tvfade{0%,80%{opacity:1}100%{opacity:0}}}
+
+/* ---- the little logo in the corner ---- */
+#tvcorner{position:fixed;right:max(14px,1.6vw);bottom:max(10px,1.4vh);z-index:44;display:flex;align-items:center;gap:.5em;font-family:var(--font-logo,Onest,system-ui,sans-serif);font-weight:700;font-size:clamp(14px,1.25vw,24px);letter-spacing:-.01em;color:var(--ink,#EEEBE4);opacity:.78;pointer-events:none}
+#tvcorner b{color:var(--brand,#71AB97);font-weight:700}
+#tvcorner i{display:inline-block;width:.55em;height:1em;background:var(--brand,#71AB97);vertical-align:-.12em;margin-left:.08em}
+#tvcorner small{font-family:var(--font-mono,monospace);font-weight:500;font-size:.62em;color:var(--ink-muted,#9AA0AB);letter-spacing:0}
+@media (prefers-reduced-motion:no-preference){#tvcorner i{animation:scblink 1.06s steps(1) infinite}}
+
+/* the holly and snow belong to the christmas theme only */
+html:not([data-theme="christmas"]) .holly, html:not([data-theme="christmas"]) #snow { display: none !important; }

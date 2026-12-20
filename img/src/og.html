@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Onest;src:url(../../assets/fonts/onest.woff2);font-weight:100 900}
+@font-face{font-family:Inconsolata;src:url(../../assets/fonts/inconsolata.woff2);font-weight:200 900}
+@font-face{font-family:Mulish;src:url(../../assets/fonts/mulish.woff2);font-weight:200 1000}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:#0F1115;color:#EEEBE4;font-family:Mulish,sans-serif;position:relative;overflow:hidden}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(238,235,228,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(238,235,228,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 30% 40%,#000 20%,transparent 75%)}
+.glow{position:absolute;left:-120px;top:-160px;width:760px;height:760px;background:radial-gradient(circle,rgba(113,171,151,.18),transparent 65%)}
+.logo{position:absolute;left:84px;top:96px;font:600 168px/1 Onest;letter-spacing:-.03em;display:flex;align-items:baseline}
+.logo b{color:#71AB97;font-weight:600}
+.logo i{display:inline-block;width:.5em;height:.62em;margin-left:.08em;background:#71AB97}
+.by{position:absolute;left:90px;top:292px;font:600 30px/1 Inconsolata;color:#9AA0AB}
+.tag{position:absolute;left:90px;top:372px;width:560px;font:700 44px/1.25 Inconsolata;letter-spacing:-.01em}
+.tag span{color:#71AB97}
+.url{position:absolute;left:90px;bottom:64px;font:600 26px/1 Inconsolata;color:#9AA0AB}
+.tv{position:absolute;right:70px;top:110px;width:400px;height:250px;border-radius:18px;background:#171A20;border:1px solid #262A32;box-shadow:0 30px 70px -24px rgba(0,0,0,.8);padding:22px;font-family:Inconsolata}
+.tv .top{display:flex;justify-content:space-between;font:600 17px/1 Inconsolata;color:#9AA0AB}
+.tv .q{margin-top:22px;font:700 27px/1.3 Inconsolata}
+.tv .c{font:500 19px/1.5 Inconsolata;color:#9AA0AB;margin-top:10px}
+.tv .c b{color:#71AB97}
+.tv .bar{position:absolute;left:22px;right:22px;bottom:20px;display:flex;gap:8px}
+.tv .bar i{flex:1;height:34px;border-radius:8px;background:#0F1115;border:1px solid #262A32;font:600 15px/32px Inconsolata;font-style:normal;text-align:center;color:#9AA0AB}
+.tv .bar i.on{border-color:#71AB97;color:#EEEBE4}
+.ph{position:absolute;right:130px;top:350px;width:190px;height:260px;border-radius:26px;background:#0F1115;border:3px solid #262A32;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);display:grid;place-items:center}
+.ph div{width:130px;height:130px;border-radius:50%;background:#71AB97;color:#0F1115;font:700 28px/130px Inconsolata;text-align:center;box-shadow:0 0 0 14px rgba(113,171,151,.16)}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div>
+<div class="logo"><b>&gt;</b>buzz<i></i></div>
+<div class="by">by testerlabs</div>
+<div class="tag">a quiz night on your tv. <span>phones are the buzzers.</span></div>
+<div class="url">stester101.github.io/buzz</div>
+<div class="tv"><div class="top"><span>round 4 · clue ladder</span><span>3 pts</span></div><div class="q">who am i?</div><div class="c"><b>&gt;</b> i was found at a station<br><b>&gt;</b> i wear a red hat</div><div class="bar"><i>team 1</i><i class="on">team 2</i><i>team 3</i><i>team 4</i></div></div>
+<div class="ph"><div>buzz</div></div>
+</body></html>

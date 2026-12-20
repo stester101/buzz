@@ -38,7 +38,7 @@ function saveLibrary(force) {
   const sig = JSON.stringify((q.rounds || []).filter(r => !r.tb));
   if (!force && sig === libSig) return;
   libSig = sig; q.libUpdated = Date.now();
-  set(H("library"), { rounds: (q.rounds || []).filter(r => !r.tb), updated: q.libUpdated }).then(() => { lastLib = Date.now(); window.renderTop && renderTop(); }).catch(e => { msg = "library save failed: " + (e.code || e.message); });
+  set(H("library"), { rounds: (q.rounds || []).filter(r => !r.tb), updated: q.libUpdated }).then(() => { lastLib = Date.now(); window.renderTop && renderTop(); window.Studio && Studio.toast("saved to your library", "ok"); }).catch(e => { msg = "library save failed: " + (e.code || e.message); });
 }
 // show backup: everything except the live phone feed, at most every 5 seconds
 function saveShow() {
@@ -70,5 +70,7 @@ function alertMsg() { window.Setup && hostTab === "setup" && Setup.render(); }
 window.Library = {
   status, takeOver, signOut: () => signOutUser().then(() => { user = null; renderTop(); }), signIn: () => window.TopActions.signin(),
   user: () => user, message: () => msg,
+  // the rounds saved in your private library (for the question bank)
+  rounds: () => user ? get(H("library")).then(s => ((s.val() || {}).rounds) || []).catch(() => []) : Promise.resolve([]),
   info: () => user ? { email: user.email, lastLib, lastShow } : null
 };

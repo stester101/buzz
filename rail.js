@@ -23,7 +23,7 @@ function tvText() {
 // the same elf warning as run show, so it is seen from any tab
 function elfLine() {
   const n = S.phase === "quiz" && window.QuizHost && QuizHost.elfNote ? QuizHost.elfNote() : null;
-  return n && n.cls !== "gone" ? '<p class="elfwarn sm ' + n.cls + '"><span class="elfico">🧝</span><b>' + e7(n.text) + '</b><span>' + e7(n.sub) + '</span></p>' : '';
+  return n && n.cls !== "gone" ? '<p class="elfwarn sm ' + n.cls + '"><span class="elfico">elf</span><b>' + e7(n.text) + '</b><span>' + e7(n.sub) + '</span></p>' : '';
 }
 
 function status(k) {
@@ -49,7 +49,7 @@ function html() {
     const order = teams.map((t, k) => k);
     h += '<ol class="rteams">' + order.map(k => {
       const t = teams[k], cap = (S.people || []).find(p => p.id === (S.captains || [])[k]);
-      return '<li style="--c:' + TEAM_COLS[k % TEAM_COLS.length] + '"><i class="rc"></i><div class="rn"><b title="' + (cap ? 'captain: ' + e7(cap.name) : '') + '">' + e7(t.name) + '</b><div class="rnt"><span><i class="pdot' + (on[k] ? ' ok' : '') + '"></i>' + (on[k] ? 'phone on' + (on[k] > 1 ? ' ×' + on[k] : '') : 'no phone') + '</span>' + status(k) + '</div></div>' +
+      return '<li style="--c:' + TEAM_COLS[k % TEAM_COLS.length] + '"><i class="rc"></i>' + (window.Studio ? Studio.avatar(k) : '') + '<div class="rn"><b title="' + (cap ? 'captain: ' + e7(cap.name) : '') + '">' + e7(t.name) + '</b><div class="rnt"><span><i class="pdot' + (on[k] ? ' ok' : '') + '"></i>' + (on[k] ? 'phone on' + (on[k] > 1 ? ' ×' + on[k] : '') : 'no phone') + '</span>' + status(k) + '</div></div>' +
         '<div class="rsc"><button data-q="adj" data-k="' + k + '" data-d="-1" aria-label="take a point off ' + e7(t.name) + '">−</button><b>' + (q.scores[k] || 0) + '</b><button data-q="adj" data-k="' + k + '" data-d="1" aria-label="add a point to ' + e7(t.name) + '">+</button></div></li>';
     }).join("") + '</ol>';
     if (q.log && q.log.length) { const l = q.log[q.log.length - 1]; h += '<div class="rlast"><span class="sub">last: ' + e7(l.label) + ' (' + Object.entries(l.pts).map(([k, p]) => e7((teams[k] || {}).name || "team") + ' ' + (p > 0 ? '+' : '') + p).join(", ") + ')</span><button class="btn sm" data-q="undo">undo</button></div>'; }

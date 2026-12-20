@@ -1,0 +1,54 @@
+# Film and TV night: seven rounds of films, shows, themes and bluffs. about 50 minutes.
+# the tune round needs you to play the themes yourself. the notes say where to start.
+# load it in the quiz builder: load a quiz file, or pick it from ready-made quizzes.
+
+## paper | film and tv
+Which 1994 Disney film features a lion cub called Simba? | The Lion King
+In which film series would you find the character Hermione Granger? | Harry Potter
+Who directed Jaws (1975)? | Steven Spielberg
+Which actor plays Jack Sparrow in Pirates of the Caribbean? | Johnny Depp
+What is the name of the toy cowboy in Toy Story? | Woody
+Which TV series features the Iron Throne? | Game of Thrones
+
+## tune | guess that theme
+Star Wars main theme – John Williams | start at the opening fanfare
+Jaws theme – John Williams | start at the two notes
+Circle of Life – Elton John | start at the opening chant
+My Heart Will Go On – Celine Dion | start at the first line
+Eye of the Tiger – Survivor | start at the guitar
+Ghostbusters – Ray Parker Jr. | start at the chorus
+
+## first | which came first?
+Star Wars | 1977 | E.T. the Extra-Terrestrial | 1982
+Toy Story | 1995 | Shrek | 2001
+Coronation Street | 1960 | Doctor Who | 1963
+Friends | 1994 | The Office (UK) | 2001
+The Wizard of Oz film | 1939 | Casablanca | 1942
+
+## unique | be unique
+Name a Pixar film | Toy Story ; Up ; Cars
+Name a James Bond actor | Sean Connery ; Roger Moore ; Daniel Craig
+Name a sitcom | Friends ; Seinfeld ; Fawlty Towers
+Name a superhero | Batman ; Spider-Man ; Thor
+Name a Disney princess | Cinderella ; Belle ; Elsa
+
+## bluff | bluffage
+The first full-length animated film from Disney was ____ | Snow White and the Seven Dwarfs | Pinocchio ; Bambi ; Cinderella
+In Finding Nemo, Nemo is a ____ | clownfish | angelfish ; pufferfish ; parrotfish
+The Simpsons live in the town of ____ | Springfield | Shelbyville ; Capital City ; Quahog
+Mr Bean is played by Rowan ____ | Atkinson | Atkins ; Aitken ; Ackroyd
+In The Lord of the Rings, Gollum was once a hobbit called ____ | Sméagol | Gimli ; Bilbo ; Pippin
+
+## clue | clue ladder
+Harry Potter | I grew up in a cupboard under the stairs | I have a scar shaped like a lightning bolt | I go to a school called Hogwarts | My best friends are Ron and Hermione | I am a wizard who faced Voldemort | wrong: Percy Jackson ; Luke Skywalker
+Jaws | I came out in 1975 | I take place on Amity Island | I was directed by Steven Spielberg | A shark scares a beach town | The line "you're gonna need a bigger boat" comes from me | wrong: Orca ; Deep Blue Sea
+Doctor Who | I first aired on the BBC in 1963 | My hero travels through time | My hero's ship looks like a blue police box | The ship is called the TARDIS | My enemies include the Daleks | wrong: Star Trek ; Red Dwarf
+Shrek | I am a film that came out in 2001 | I am based on a picture book | My hero lives in a swamp | I have a talking donkey as a friend | My hero is a green ogre | wrong: Madagascar ; Monsters, Inc.
+Friends | I first aired in 1994 | I am set in New York | I have six main characters | Much of me takes place in a coffee shop called Central Perk | My characters include Ross, Rachel, Monica, Chandler, Joey and Phoebe | wrong: Seinfeld ; Frasier
+
+## closest | closest wins
+In what year did the first Harry Potter film come out? | 2001 | year
+How many films are in the main Star Wars Skywalker saga? | 9 | films
+How many Oscars did Titanic win? | 11 | Oscars
+How many series of Friends were made? | 10 | series
+In what year did the Titanic film come out? | 1997 | year

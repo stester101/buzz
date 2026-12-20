@@ -1,0 +1,62 @@
+# Geography night: eight rounds of maps, countries, rivers and landmarks. about 55 minutes.
+# load it in the quiz builder: load a quiz file, or pick it from ready-made quizzes.
+
+## map | pin the map: europe
+Berlin | europe | 52.5200, 13.4050
+Rome | europe | 41.9028, 12.4964
+Warsaw | europe | 52.2297, 21.0122
+Oslo | europe | 59.9139, 10.7522
+Budapest | europe | 47.4979, 19.0402
+Dublin | europe | 53.3498, -6.2603
+
+## map | pin the map: the world
+Cape Town | world | -33.9249, 18.4241
+Lima | world | -12.0464, -77.0428
+Mumbai | world | 19.0760, 72.8777
+Vancouver | world | 49.2827, -123.1207
+Wellington | world | -41.2866, 174.7756
+Bangkok | world | 13.7563, 100.5018
+
+## paper | geography
+What is the capital of Brazil? | Brasilia | not Rio de Janeiro or Sao Paulo
+Which is the largest country in the world by area? | Russia
+On which continent is the Sahara desert? | Africa
+What is the smallest country in the world? | Vatican City
+Which mountain range is usually named as the border between Europe and Asia? | The Urals | accept Ural Mountains
+Which ocean lies between Africa and Australia? | The Indian Ocean
+
+## unique | be unique
+Name a country that starts with B | Brazil ; Belgium ; Bolivia
+Name a famous river | the Thames ; the Nile ; the Amazon
+Name a capital city in Europe | Paris ; Rome ; Vienna
+Name an island | Iceland ; Cuba ; Malta
+Name a desert | the Sahara ; the Gobi ; the Kalahari
+
+## bluff | bluffage
+The only national flag that is not a rectangle or a square belongs to ____ | Nepal | Bhutan ; Tonga ; Malta
+Lake Baikal, the deepest lake in the world, is in ____ | Russia | Canada ; Kazakhstan ; Finland
+Mount Kilimanjaro is in ____ | Tanzania | Kenya ; Uganda ; Ethiopia
+Venice is built on about ____ small islands | 118 | 40 ; 75 ; 250
+Counting overseas territories, the country with the most time zones is ____ | France | Russia ; the USA ; the UK
+
+## clue | clue ladder
+The Amazon | I start high in the Andes | I carry more water to the sea than any other river | The world's largest rainforest grows around me | I flow mostly through Brazil | I share my name with a huge online shop | wrong: the Nile ; the Mississippi
+Japan | I have more than 6,000 islands | My highest mountain is Mount Fuji | My capital city is Tokyo | I am known as the land of the rising sun | My flag is a red circle on white | wrong: China ; South Korea
+Egypt | I sit in the north-east corner of Africa | My people built great tombs for their kings | A great river runs through me | I am home to the pyramids of Giza | My capital city is Cairo | wrong: Morocco ; Sudan
+Mount Everest | I sit on the border of Nepal and China | I am part of the Himalayas | I was first climbed in 1953 | I am named after a British surveyor | I am the highest mountain above sea level | wrong: K2 ; Mont Blanc
+The Sahara | I cover much of northern Africa | I am the largest hot desert in the world | I have sand dunes and rocky plains | Camels cross me | I am almost as big as the United States | wrong: the Gobi ; the Kalahari
+
+## closest | closest wins
+How many countries are in Africa? | 54 | countries
+How many countries are in the European Union? | 27 | countries
+How tall is Ben Nevis, in metres? | 1345 | metres
+How many countries share a land border with Germany? | 9 | countries
+How tall is the Burj Khalifa in Dubai, in metres? | 828 | metres
+
+## pixel | pixel reveal: landmarks
+the Taj Mahal | https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1280px-Taj_Mahal_%28Edited%29.jpeg | wrong: the Louvre ; the Alhambra
+the Colosseum | https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg | wrong: the Parthenon ; the Pantheon
+the Sagrada Familia | https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Sagrada_Familia_01.jpg/1280px-Sagrada_Familia_01.jpg | wrong: Notre-Dame ; Cologne Cathedral
+Tower Bridge | https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Tower_Bridge_from_Shad_Thames.jpg/1280px-Tower_Bridge_from_Shad_Thames.jpg | wrong: London Bridge ; the Golden Gate Bridge
+Neuschwanstein Castle | https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Neuschwanstein_Castle_Snow_%2893462571%29.jpeg/1280px-Neuschwanstein_Castle_Snow_%2893462571%29.jpeg | wrong: Windsor Castle ; Edinburgh Castle
+Christ the Redeemer | https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Christ_the_Redeemer_-_Cristo_Redentor.jpg/1280px-Christ_the_Redeemer_-_Cristo_Redentor.jpg | wrong: the Sphinx ; the Statue of Liberty

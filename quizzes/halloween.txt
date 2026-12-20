@@ -1,0 +1,61 @@
+# Halloween night: eight rounds of monsters, films, songs and spooky facts. about 50 minutes. best with the halloween theme (pro).
+# the tune round needs you to play the songs yourself. the notes say where to start.
+# load it in the quiz builder: load a quiz file, or pick it from ready-made quizzes.
+
+## paper | spooky basics
+On what date is Halloween? | 31 October
+Which vampire is the title character of Bram Stoker's 1897 novel? | Dracula
+Which Mary Shelley novel is about a scientist who creates a monster? | Frankenstein
+Which ancient Celtic festival is Halloween thought to come from? | Samhain
+What is a group of witches called? | A coven
+How many witches appear at the start of Shakespeare's Macbeth? | 3 | three
+
+## tune | guess that tune: spooky songs
+Thriller – Michael Jackson | start at the creaking door
+Ghostbusters – Ray Parker Jr. | start at the chorus
+Monster Mash – Bobby "Boris" Pickett | start at the first verse
+This Is Halloween – Danny Elfman | start at the first line
+I Put a Spell on You – Screamin' Jay Hawkins | start at the first line
+Somebody's Watching Me – Rockwell | start at the chorus
+
+## first | which came first?
+the novel Frankenstein | 1818 | the novel Dracula | 1897
+the film Halloween | 1978 | the film Friday the 13th | 1980
+the film Psycho | 1960 | the film The Exorcist | 1973
+the film Ghostbusters | 1984 | the film Scream | 1996
+the song Monster Mash | 1962 | the album Thriller | 1982
+
+## unique | be unique
+Name a Halloween costume | witch ; ghost ; vampire
+Name a horror film | Scream ; Halloween ; The Shining
+Name something you get when trick or treating | chocolate ; sweets ; apples
+Name a famous monster | Dracula ; Frankenstein ; werewolf
+Name a spooky place | a graveyard ; a haunted house ; a castle
+
+## bluff | bluffage
+Botanically, a pumpkin is a type of ____ | fruit | vegetable ; root ; nut
+The first jack-o'-lanterns in Ireland were carved from ____ | turnips | marrows ; melons ; cabbages
+A baby bat is called a ____ | pup | kit ; cub ; chick
+In Bram Stoker's novel, Dracula's castle is in ____ | Transylvania | Wallachia ; Moldavia ; Bohemia
+The Salem witch trials of 1692 took place in the American state of ____ | Massachusetts | Connecticut ; Maine ; Virginia
+
+## clue | clue ladder
+Dracula | I was created by an Irish writer in 1897 | I live in a castle in Transylvania | I drink blood | I cannot see my reflection in a mirror | I can turn into a bat | wrong: Frankenstein ; Nosferatu
+Frankenstein's monster | I was made from parts of the dead | I was created by a scientist called Victor | I am brought to life by lightning in the films | I have bolts in my neck in the films | I am often wrongly called Frankenstein | wrong: a zombie ; a mummy
+A witch | I may wear a tall pointed hat | I stir a bubbling cauldron | I may have a black cat | I fly on a broomstick | Macbeth met three of me | wrong: a ghost ; a goblin
+A ghost | I am said to be the spirit of someone who died | I am said to haunt old houses | I am often shown wearing a white sheet | I go whoooo in the cartoons | You might see me at Halloween | wrong: a vampire ; a zombie
+A pumpkin | I am a type of squash | I grow on a vine | I turn orange in the autumn | You can carve a face in me | I can be made into a pie | wrong: a turnip ; a melon
+
+## closest | closest wins
+How many eyes do most spiders have? | 8 | eyes
+In what year did the Salem witch trials take place? | 1692 | year
+How many bones are in one human hand? | 27 | bones
+How many teeth does a full adult set have, including wisdom teeth? | 32 | teeth
+How many legs does an insect have? | 6 | legs
+
+## map | pin the map
+Salem, Massachusetts | world | 42.5195, -70.8967
+Bran Castle, Romania | europe | 45.5149, 25.3672
+Whitby | uk | 54.4858, -0.6206
+Edinburgh | uk | 55.9533, -3.1883
+Mexico City | world | 19.4326, -99.1332

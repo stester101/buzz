@@ -2,6 +2,7 @@
 // status reports to the host's pre-flight checklist. the tv only listens; it never changes the show.
 import { unlock, play, setMuted } from "./sounds.js";
 import { ELF_SVG } from "./quiz-tv.js";
+import { hiderSvg } from "./assets/tv-scene.js";
 
 const ch = (() => { try { return new BroadcastChannel("quiztv"); } catch (e) { return null; } })();
 let unlocked = false, wake = null, prev = null, lastTick = -1;
@@ -51,7 +52,7 @@ function onRender() {
     if (cur.stage === "intro") snd("chime");
     else if (cur.stage === "ask") snd("pop");
     else if (cur.stage === "reveal") snd(BUZZish(r) && cur.scored > p.scored ? "right" : "reveal");
-    else if (cur.stage === "done") snd("fanfare");
+    else if (cur.stage === "done") snd(cur.qr >= (q.rounds || []).length - 1 ? "fanfare" : "sting");
     else if (cur.stage === "vote") snd("pop");
   }
   if (cur.stage === "mark" && cur.mi !== p.mi && cur.mi >= 0) snd("reveal");
@@ -80,7 +81,7 @@ const SPOTS = [["left", "28%"], ["left", "62%"], ["right", "30%"], ["right", "66
 function showElf(now) {
   if (!now) return;
   const [side, pos] = SPOTS[now.spot % SPOTS.length], el = document.createElement("div");
-  el.className = "elfpeek " + side; el.innerHTML = ELF_SVG;
+  el.className = "elfpeek " + side; el.innerHTML = hiderSvg(ELF_SVG);
   el.style[side === "left" || side === "right" ? "top" : "left"] = pos;
   document.getElementById("tv").append(el); snd("pop");
   const out = { left: "translateX(-105%) rotate(25deg)", right: "translateX(105%) rotate(-25deg)", bottom: "translateY(105%)", top: "translateY(-105%) rotate(180deg)" }[side];

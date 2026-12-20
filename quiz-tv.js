@@ -2,6 +2,8 @@
 // looks live in tv-rounds.css. every reveal is built in its final state first; animations only decorate it,
 // so with reduced motion (or a pulled-back review question) the final state shows straight away.
 import { play } from "./sounds.js";
+import "./assets/avatars.js";
+import { hiderSvg, hiderName } from "./assets/tv-scene.js";
 import { Q as Q0, TYPES, norm, PAPER, rulesText, sc, ladderOf, worthAt, EXQ, askDur, voteDur } from "./quiz-host.js";
 // during a practice question the tv draws it as question 1 of a one-question round, with its own result
 const Q = () => { const q = Q0(); if (!q || !q.ex || !q.rounds || !q.rounds[q.r] || !EXQ[q.rounds[q.r].type]) return q; const v = Object.assign({}, q, { i: 0, results: Object.assign({}, q.results, { [q.r + ":0"]: q.results[q.r + ":ex"] }) }); v.rounds = q.rounds.slice(); v.rounds[q.r] = Object.assign({}, q.rounds[q.r], { items: [EXQ[q.rounds[q.r].type]] }); v.exReal = q; return v; };
@@ -10,13 +12,18 @@ export const ELF_SVG = '<svg viewBox="0 0 100 124" aria-hidden="true"><path d="M
 const e = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const col = k => TEAM_COLS[(+k || 0) % TEAM_COLS.length];
 const tn = k => (S.teams && S.teams[k] && S.teams[k].name) || "team " + (+k + 1);
+const theme = () => (window.BuzzTheme && window.BuzzTheme.current()) || "lab";
+const xmas = () => theme() === "christmas";
+const pro = f => { try { return !window.Pro || window.Pro.has(f); } catch (e) { return true; } };
+// team avatar glyph (picked on the phone), or nothing
+const av = k => { const id = S.live && S.live.avatar && S.live.avatar[k]; return id && window.BuzzAvatars ? window.BuzzAvatars.html(id) : ""; };
 const rm = () => typeof reduceMotion === "function" && reduceMotion();
 const yr = v => +v < 0 ? (-v).toLocaleString("en-GB") + " BC" : String(v);
 const ps = u => window.Pics ? Pics.src(u) : /^pic:/.test(u || "") ? "" : (u || "");
 const pic = it => ps(it.img) ? '<img class="qboxpic" alt="" src="' + e(ps(it.img)) + '" onerror="this.remove()">' : '';
 const isNum = v => v != null && v !== "" && isFinite(+v);
 const OUT = "cubic-bezier(.2,.8,.2,1)", SPR = "cubic-bezier(.3,1.3,.5,1)";
-let sig = "", raf = 0, geo = null, img = null, imgSrc = "", gen = 0, still = false;
+let sig = "", bsig = "", raf = 0, geo = null, img = null, imgSrc = "", gen = 0, still = false;
 
 /* one-off motion helper: does nothing when still (reduced motion or a review), so the final state just shows */
 const A = (n, kf, o) => { if (n && !still && n.animate) n.animate(kf, Object.assign({ duration: 500, easing: OUT, fill: "backwards" }, o)); };
@@ -66,7 +73,7 @@ const ICON = {
 };
 const PEN_IC = svg('<path d="M12 52l4-14L42 12l10 10-26 26z"/><path d="M36 18l10 10"/>');
 const PHONE_IC = svg('<rect x="18" y="6" width="28" height="52" rx="6"/><path d="M28 50h8"/>');
-const CROWN = '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40L2 10l16 14L32 4l14 20L62 10l-4 30z" fill="#D4FF52" stroke="#1f231f" stroke-width="3" stroke-linejoin="round"/></svg>';
+const CROWN = '<svg viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40L2 10l16 14L32 4l14 20L62 10l-4 30z" style="fill:var(--brand);stroke:var(--on-brand,#1f231f)" stroke-width="3" stroke-linejoin="round"/></svg>';
 
 /* ---------- render ---------- */
 function render(el) {
@@ -74,39 +81,43 @@ function render(el) {
   if (!r) { if (sig !== "none") { sig = "none"; el.innerHTML = '<div class="qcenter"><div class="tvbox"><h1 class="tvh">quiz <em>time</em></h1><p class="tvp">grab a pen. captains, keep your phone handy.</p></div></div>'; } return; }
   const items = r.items || [];
   const it = r.type === "elf" ? { elf: 1 } : items[q.i];
-  const s = [q.ex ? "ex" : "", q.r, q.i, q.stage, r.type, innerWidth, innerHeight, r.type === "clue" ? q.clue : "", items.length, q.mi, q.review ? 1 : 0, (S.teams || []).length, q.stage === "done" ? JSON.stringify(q.scores || {}) + (q.log || []).length : "", it && it.img && window.Pics ? Pics.state(it.img) : ""].join("|");
-  if (s !== sig) { sig = s; build(el, q, r, it); }
+  const s = [q.ex ? "ex" : "", q.r, q.i, q.stage, r.type, innerWidth, innerHeight, r.type === "clue" ? q.clue : "", items.length, q.mi, q.review ? 1 : 0, (S.teams || []).length, it && it.img && window.Pics ? Pics.state(it.img) : "", S.live && S.live.avatar ? JSON.stringify(S.live.avatar) : "", theme()].join("|");
+  if (s !== sig) { sig = s; bsig = boardSig(q); build(el, q, r, it); }
+  else if (q.stage === "done" && !AW.running && bsig !== boardSig(q)) { bsig = boardSig(q); flipBoard(el, q, r); }
   update(el, q, r, it);
 }
 function head(q, r) {
   const n = r.type === "elf" ? 1 : (r.items || []).length;
   const showCount = q.i >= 0 && q.stage !== "done" && q.stage !== "intro" && !((PAPER(r.type)) && (q.stage === "ask" || q.stage === "closed")) && q.stage !== "mark" && q.stage !== "score";
-  return '<div class="qhead"><span class="qround">round ' + (q.r + 1) + ' · ' + e(r.title) + '</span>' + (q.ex && q.stage !== "intro" ? '<span class="qcount qprac">practice · no points</span>' : showCount ? '<span class="qcount">' + (q.i + 1) + ' / ' + n + '</span>' : '') + '<span class="qgrow"></span><span class="qtimer" id="qt" hidden><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle class="qtr" cx="20" cy="20" r="17"/></svg><b></b></span></div>';
+  // the closing screens belong to the whole night, not to the last round
+  const fin = q.stage === "done" && !q.ex && !q.review && q.r >= (q.rounds || []).length - 1;
+  const lab = fin ? (wantAwards(q) ? e(window.quizTitle ? window.quizTitle() : "quiz night") : "final scores") : 'round ' + (q.r + 1) + ' · ' + e(r.title);
+  return '<div class="qhead"><span class="qround">' + lab + '</span>' + (q.ex && q.stage !== "intro" ? '<span class="qcount qprac">practice · no points</span>' : showCount ? '<span class="qcount">' + (q.i + 1) + ' / ' + n + '</span>' : '') + '<span class="qgrow"></span><span class="qtimer" id="qt" hidden><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle class="qtr" cx="20" cy="20" r="17"/></svg><b></b></span></div>';
 }
-const chips = () => '<div class="qchips" id="qchips">' + (S.teams || []).map((t, k) => '<span data-k="' + k + '" style="--c:' + col(k) + '"><i></i>' + e(t && t.name) + '</span>').join("") + '</div>';
+const chips = () => '<div class="qchips" id="qchips">' + (S.teams || []).map((t, k) => '<span data-k="' + k + '" style="--c:' + col(k) + '"><i></i>' + av(k) + e(t && t.name) + '</span>').join("") + '</div>';
 const blankify = s => e(s).replace("____", '<span class="qblank">?</span>');
-const tchip = (k, extra) => '<span class="tc" style="--c:' + col(k) + '"><i></i>' + e(tn(k)) + (extra ? ' <b>' + extra + '</b>' : '') + '</span>';
+const tchip = (k, extra) => '<span class="tc" style="--c:' + col(k) + '"><i></i>' + av(k) + e(tn(k)) + (extra ? ' <b>' + extra + '</b>' : '') + '</span>';
 const pips = (n, cur) => '<span class="tvpips" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<i class="' + (i < cur ? 'done' : i === cur ? 'now' : '') + '"></i>').join("") + '</span>';
 const qsize = s => { const n = String(s || "").length; return n > 110 ? " l3" : n > 60 ? " l2" : ""; };
 const wait = (q, askText) => q.stage === "ask" ? askText : q.stage === "vote" ? "votes are in motion on the phones" : "answers are in. eyes up for the reveal.";
 
 function build(el, q, r, it) {
-  cancelAnimationFrame(raf); gen++; still = rm() || !!q.review;
+  AW.running = false; AW.t.forEach(clearTimeout); cancelAnimationFrame(raf); gen++; still = rm() || !!q.review;
   let h = head(q, r), extra = "";
   const R = (it && q.results && q.results[q.r + ":" + q.i]) || {};
   const st = q.stage;
   if (st === "intro") h += introHTML(q, r);
-  else if (st === "done") h += doneHTML(q, r);
+  else if (st === "done") h += (wantAwards(q) ? awardsHTML(q) : doneHTML(q, r));
   else if (st === "mark") h += markHTML(q, r);
   else if (st === "score") h += '<div class="qcenter"><div class="tvbox"><p class="qkick">marking</p><h1 class="qtitle sm">scores coming up</h1><p class="qrules">hand your marked sheet to the host.</p></div></div>';
   else if (!it) h += '<div class="qcenter"><div class="tvbox"><p class="qrules">next question coming up</p></div></div>';
   else { const a = askHTML(q, r, it, R); h += a; }
   if (it && !["intro", "done", "mark", "score"].includes(st) && (r.type === "clue" || r.type === "pixel") && st === "ask") extra = '<div class="qban" id="qban" hidden></div>';
-  el.innerHTML = '<div class="qstage q-' + r.type + ' s-' + st + '" style="--acc:' + (ACC[r.type] || "#D4FF52") + '">' + h + extra + '</div>';
+  el.innerHTML = '<div class="qstage q-' + r.type + ' s-' + st + '" style="--acc:' + (xmas() ? (ACC[r.type] || "#D4FF52") : "var(--brand)") + '">' + h + extra + '</div>';
   const stg = el.firstChild;
   if (!rm()) stg.animate([{ opacity: 0, transform: q.review ? "none" : "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: q.review ? 250 : 500, easing: OUT });
   if (st === "intro") return introAnim(el);
-  if (st === "done") return doneAnim(el, q, r);
+  if (st === "done") return wantAwards(q) ? awardsAnim(el, q, r) : doneAnim(el, q, r);
   if (st === "mark") { A(el.querySelector(".tvnow"), [{ opacity: 0, transform: "translateY(14px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 600 }); return; }
   if (st === "score" || !it) return;
   const rev = st === "reveal";
@@ -119,13 +130,14 @@ function build(el, q, r, it) {
   if (rev && r.type === "closest") closestReveal(q, r, it, R);
   if (rev && r.type === "elf") elfReveal(q, r, it, R);
   if (rev && r.type === "first") firstReveal(q, r, it, R);
+  if (rev) fxRibbon(el, q, r, it, R);
 }
 
 /* ---------- screens: intro, ask ---------- */
 function introHTML(q, r) {
   let rules = ""; try { rules = rulesText(r) || ""; } catch (x) { }
   const pen = PAPER(r.type);
-  return '<div class="qcenter"><div class="tvi"><div class="tvi-ic">' + (ICON[r.type] || ICON.paper) + '</div><div class="tvi-tx"><p class="qkick">round ' + (q.r + 1) + ' of ' + q.rounds.length + '</p><h1 class="qtitle">' + e(r.title) + '</h1><p class="qrules">' + e(rules) + '</p><span class="tvbadge">' + (pen ? PEN_IC + 'pens ready' : PHONE_IC + 'phones out') + '</span></div></div></div>';
+  return '<div class="qcenter"><div class="tvi"><div class="tvi-ic">' + (r.type === "elf" ? hiderSvg(ELF_SVG) : (ICON[r.type] || ICON.paper)) + '</div><div class="tvi-tx"><p class="qkick">round ' + (q.r + 1) + ' of ' + q.rounds.length + '</p><h1 class="qtitle">' + e(r.title) + '</h1><p class="qrules">' + e(rules) + '</p><span class="tvbadge">' + (pen ? PEN_IC + 'pens ready' : PHONE_IC + 'phones out') + '</span></div></div></div>';
 }
 function introAnim(el) {
   A(el.querySelector(".tvi-ic"), [{ transform: "scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "scale(1.12) rotate(3deg)", opacity: 1, offset: .65 }, { transform: "none", opacity: 1 }], { duration: 800, easing: SPR });
@@ -145,7 +157,7 @@ function askHTML(q, r, it, R) {
   const rvq = rev ? " rv" : "";
   if (t === "price") return '<div class="qpricewrap">' + (ps(it.img) ? '<div class="qpimg"><img alt="" src="' + e(ps(it.img)) + '" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="qpinfo"><div class="tvbox"><p class="qkick">how much?</p><h1 class="qq' + rvq + '">' + e(it.q) + '</h1>' + (rev ? '' : sub("enter a price on the captain's phone. go over and you're bust.")) + '</div>' + (rev ? '<div id="qpr"></div>' : '') + '</div></div>' + chips();
   if (t === "closest") return '<div class="qpricewrap">' + (ps(it.img) ? '<div class="qpimg"><img alt="" src="' + e(ps(it.img)) + '" onerror="this.parentNode.style.display=\'none\'"></div>' : '') + '<div class="qpinfo"><div class="tvbox"><p class="qkick">closest wins</p><h1 class="qq' + rvq + '">' + e(it.q) + '</h1>' + (rev ? '' : sub("enter a number on the captain's phone" + (it.u ? " (in " + e(it.u) + ")" : "") + ". closest wins.")) + '</div>' + (rev ? '<div id="qpr"></div>' : '') + '</div></div>' + chips();
-  if (t === "elf") return '<div class="qcenter qelfq"><div class="tvbox"><div class="qelfbig">' + ELF_SVG + '</div><h1 class="qq' + rvq + '">how many times did you <em>spot the elf</em>?</h1>' + (rev ? '' : sub("enter your count on the captain's phone.")) + '</div>' + (rev ? '<div id="qelfr"></div>' : '') + '</div>' + chips();
+  if (t === "elf") return '<div class="qcenter qelfq"><div class="tvbox"><div class="qelfbig">' + hiderSvg(ELF_SVG) + '</div><h1 class="qq' + rvq + '">how many times did you <em>spot the ' + hiderName() + '</em>?</h1>' + (rev ? '' : sub("enter your count on the captain's phone.")) + '</div>' + (rev ? '<div id="qelfr"></div>' : '') + '</div>' + chips();
   if (t === "first") {
     const w = firstWinner(it, R);
     return '<div class="qcenter qfirst"><div class="tvbox"><p class="qkick">which came first?</p></div><div class="qab">' + [[it.a, it.ya], [it.b, it.yb]].map((x, i) => '<div class="qabcol"><div class="qabc' + (rev && w >= 0 ? (i === w ? ' win' : ' lose') : '') + '"><b>' + "AB"[i] + '</b><span>' + e(x[0]) + '</span><em>' + (rev ? e(yr(x[1])) : '') + '</em></div><div class="qvotes" data-i="' + i + '"></div></div>').join('<i class="qor">or</i>') + '</div>' + (rev ? '' : '<div class="tvbox"><p class="qsub">' + e(wait(q, "tap A or B on the captain's phone.")) + '</p></div>') + '</div>' + chips();
@@ -190,6 +202,7 @@ function update(el, q, r, it) {
   if (t) t.hidden = !timed;
   if (timed && t) { cancelAnimationFrame(raf); const dur = (q.stage === "vote" ? voteDur(r) : askDur(r)) * 1000; const tick = () => { const lq = Q() || q, left = Math.max(0, lq.t0 + dur - (lq.pause || Date.now())); t.classList.toggle("paused", !!lq.pause); t.querySelector("b").textContent = Math.ceil(left / 1000); t.querySelector(".qtr").style.strokeDashoffset = (106.8 * (1 - left / dur)).toFixed(1); t.classList.toggle("low", left < 5000); if (left > 0) raf = requestAnimationFrame(tick); }; tick(); }
   buzzBanner();
+  noteTimes(q, r);
 }
 
 /* ---------- pin the map ---------- */
@@ -203,7 +216,7 @@ function drawMap(q, it, R) {
   const landAt = i => MAP_T0 + (nn - 1 - i) * step;           // closest is order[0] and lands last
   const rank = document.getElementById("qrank");
   if (rank && rev) {
-    rank.innerHTML = '<h3>closest pins</h3>' + (nn ? order.map((k, i) => '<div class="qr" style="--c:' + col(k) + '"><em class="rn">' + (i + 1) + '</em><i></i><span>' + e(tn(k)) + '</span>' + (isNum(dist[k]) ? '<em>' + Math.round(dist[k]).toLocaleString("en-GB") + ' mi</em>' : '') + (pts[k] ? '<b>+' + pts[k] + '</b>' : '') + '</div>').join("") : '<p class="tvp">no pins this time</p>');
+    rank.innerHTML = '<h3>closest pins</h3>' + (nn ? order.map((k, i) => '<div class="qr" style="--c:' + col(k) + '"><em class="rn">' + (i + 1) + '</em><i></i>' + av(k) + '<span>' + e(tn(k)) + '</span>' + (isNum(dist[k]) ? '<em>' + Math.round(dist[k]).toLocaleString("en-GB") + ' mi</em>' : '') + (pts[k] ? '<b>+' + pts[k] + '</b>' : '') + '</div>').join("") : '<p class="tvp">no pins this time</p>');
     rank.querySelectorAll(".qr").forEach((x, i) => { A(x, [{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: landAt(i) + 450 }); A(x.querySelector("b"), [{ transform: "scale(0)" }, { transform: "scale(1.5)", offset: .6 }, { transform: "none" }], { duration: 600, delay: landAt(i) + 1000, easing: SPR }); });
   }
   loadGeo().then(({ d3, land }) => {
@@ -291,7 +304,7 @@ function uniqueReveal(q, r, it, R) {
   box.innerHTML = '<div class="uqflip" style="--cols:' + cols + '">' + order.map(k => {
     const u = stampAt[k] == null, tag = bad[k] ? 'not valid' : u ? (pts[k] ? '+' + pts[k] + ' unique!' : 'unique!') : 'clash';
     return '<div class="uqc' + (u ? ' good' : ' gone') + '" data-k="' + k + '" style="--c:' + col(k) + '">' +
-      '<div class="uqf"><small><i></i>' + e(tn(k)) + '</small><b>' + e(ans[k]) + '</b><span class="uqv">' + tag + '</span>' + (u ? '' : '<div class="uqgrey"></div><em class="uqstamp">' + (bad[k] ? 'not valid' : 'clash!') + '</em>') + '</div>' +
+      '<div class="uqf"><small><i></i>' + av(k) + e(tn(k)) + '</small><b>' + e(ans[k]) + '</b><span class="uqv">' + tag + '</span>' + (u ? '' : '<div class="uqgrey"></div><em class="uqstamp">' + (bad[k] ? 'not valid' : 'clash!') + '</em>') + '</div>' +
       '<div class="uqb"><small>' + e(tn(k)) + '</small><b>?</b></div></div>';
   }).join("") + '</div>' + (uniq.length ? '' : '<p class="uqnone">nobody was unique. no points!</p>');
   if (still) return;
@@ -418,6 +431,119 @@ function answerBox(q, it, R, wait) {
   A(A_.querySelector("span"), [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1.15)", offset: .6 }, { opacity: 1, transform: "none" }], { duration: 600, delay: wait + 800, easing: SPR });
 }
 
+/* ---------- streaks, answer times, awards ---------- */
+// consecutive phone questions a team got right (reset on a miss; paper rounds neither count nor break it), newest last. a result counts once it is scored (or is the reveal on screen).
+const qKeys = q => Object.keys(q.results || {}).filter(k => /^\d+:\d+$/.test(k)).sort((a, b) => { const [r1, i1] = a.split(":").map(Number), [r2, i2] = b.split(":").map(Number); return r1 - r2 || i1 - i2; });
+function streakOf(q) {
+  const out = {}, cur = q.r + ":" + q.i;
+  (S.teams || []).forEach((t, k) => out[k] = 0);
+  qKeys(q).forEach(key => {
+    const R = q.results[key]; if (!R || !R.pts || !(R.scored || (key === cur && q.stage === "reveal"))) return;
+    const rd = (q.rounds || [])[+key.split(":")[0]]; if (!rd || PAPER(rd.type)) return;
+    // right = scored on a phone question; on a bluff, only picking the real answer counts (points for fooling others do not)
+    const ti = rd.type === "bluff" ? (R.options || []).findIndex(o => o && o.truth) : -1;
+    Object.keys(out).forEach(k => { const ok = rd.type === "bluff" && ti >= 0 ? (R.votes || {})[k] != null && +R.votes[k] === ti : (+R.pts[k] || 0) > 0; out[k] = ok ? out[k] + 1 : 0; });
+  });
+  return out;
+}
+// when each team's phone answer arrived, remembered per question (the host keeps only the latest prompt's answers)
+let TIMES = {};
+try { TIMES = JSON.parse(localStorage.getItem("bz_tvtimes") || "{}") || {}; } catch (e) { TIMES = {}; }
+const tkey = (q, vote) => (q.started || 0) + ":" + q.r + ":" + q.i + (vote ? "v" : "");
+let tdirty = 0;
+function noteTimes(q, r) {
+  if (q.ex || !(q.stage === "ask" || q.stage === "vote" || q.stage === "closed")) return;
+  const a = (S.live && S.live.answers) || {}, key = tkey(q, q.stage === "vote" || (r.type === "bluff" && q.stage === "closed" && TIMES[tkey(q, 1)])), cur = TIMES[key] || (TIMES[key] = {});
+  Object.keys(a).forEach(k => { const t = a[k] && +a[k].t; if (t && cur[k] !== t) { cur[k] = t; tdirty = 1; } });
+  if (tdirty) { tdirty = 0; try { const ks = Object.keys(TIMES); if (ks.length > 400) ks.slice(0, 100).forEach(x => delete TIMES[x]); localStorage.setItem("bz_tvtimes", JSON.stringify(TIMES)); } catch (e) { } }
+}
+// teams that answered correctly on a two-way question, fastest first (needs times from at least two teams)
+function rightFast(q, r, it, R) {
+  let tm, ok;
+  if (r.type === "first") { tm = TIMES[tkey(q)]; ok = Object.keys(R.pts || {}).filter(k => R.pts[k] > 0); }
+  else if (r.type === "bluff") { tm = TIMES[tkey(q, 1)]; const ti = (R.options || []).findIndex(o => o && o.truth); ok = Object.keys(R.votes || {}).filter(k => +R.votes[k] === ti); }
+  else return [];
+  if (!tm || Object.keys(tm).length < 2) return [];
+  return ok.filter(k => tm[k]).sort((a, b) => tm[a] - tm[b]);
+}
+const BOLT_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
+const CLOCK_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>';
+// "on a streak" and "fastest" chips after a reveal has played out
+function fxRibbon(el, q, r, it, R) {
+  if (q.ex) return;
+  const chips = [], st = streakOf(q);
+  Object.keys(st).filter(k => st[k] >= 3).sort((a, b) => st[b] - st[a]).forEach(k => chips.push('<span class="fxc streak" style="--c:' + col(k) + '">' + BOLT_IC + av(k) + e(tn(k)) + ' <b>on a streak · ' + st[k] + '</b></span>'));
+  const fast = rightFast(q, r, it, R)[0]; if (fast != null) chips.push('<span class="fxc fast" style="--c:' + col(fast) + '">' + CLOCK_IC + av(fast) + e(tn(fast)) + ' <b>fastest</b></span>');
+  if (!chips.length) return;
+  const box = document.createElement("div"); box.className = "tvfx"; box.innerHTML = chips.join("");
+  const stg = el.querySelector(".qstage"); if (!stg) return; stg.append(box);
+  if (still) return;
+  box.style.opacity = 0; later(r.type === "first" ? 5200 : r.type === "bluff" ? 9000 : 3600, () => { box.style.opacity = ""; A(box, [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 500 }); box.querySelectorAll(".fxc").forEach((c, i) => A(c, [{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .6 }, { transform: "none" }], { duration: 600, delay: i * 160, easing: SPR })); if (!S.soundOff) play("award"); });
+}
+
+// end-of-night awards, worked out from the results, the log and the answer times
+const AICON = {
+  fast: BOLT_IC,
+  bluff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v12H11l-5 4v-4H3z"/><path d="M9 10h6"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5-6-7-9-7-13a7 7 0 0 1 14 0c0 4-2 7-7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  uniq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.6 6 .6-4.5 4 1.3 5.9L12 16l-5.2 3.1 1.3-5.9-4.5-4 6-.6z"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l6-6 4 4 6-8M15 8h5v5"/></svg>',
+  joker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8l1.5 3 3.2.4-2.4 2.2.7 3.2L12 15l-3 1.8.7-3.2-2.4-2.2 3.2-.4z"/></svg>'
+};
+function awardList(q) {
+  const res = q.results || {}, n = (S.teams || []).length, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  if (n < 2) return [];
+  const fast = {}, bluff = {}, mapPts = {}, mapDist = {}, uniq = {}, jok = {};
+  qKeys(q).forEach(key => {
+    const R = res[key]; if (!R || !R.scored) return;
+    const [ri, ii] = key.split(":").map(Number), rd = (q.rounds || [])[ri]; if (!rd) return;
+    const pseudo = Object.assign({}, q, { r: ri, i: ii });
+    if (rd.type === "first" || rd.type === "bluff") { const f = rightFast(pseudo, rd, null, R)[0]; if (f != null) add(fast, f, 1); }
+    if (rd.type === "bluff") (R.options || []).forEach((o, oi) => { if (!o || o.truth) return; const v = Object.keys(R.votes || {}).filter(k => +R.votes[k] === oi).length; (o.teams || []).forEach(t => add(bluff, t, v)); });
+    if (rd.type === "map") { Object.entries(R.pts || {}).forEach(([k, p]) => add(mapPts, k, +p || 0)); Object.entries(R.dist || {}).forEach(([k, d]) => { if (isNum(d)) add(mapDist, k, +d); }); }
+    if (rd.type === "unique") Object.entries(R.pts || {}).forEach(([k, p]) => { if (p > 0) add(uniq, k, 1); });
+  });
+  Object.entries(q.jokers || {}).forEach(([k, ri]) => { const rd = (q.rounds || [])[ri]; if (!rd || ri == null || ri < 0) return; const p = (roundPts(Object.assign({}, q, { r: ri }), rd)[k] || 0) / 2; if (p > 0) jok[k] = p; });
+  // comeback: the biggest climb from a team's worst place to its place now, over the log
+  const totals = {}, worst = {}, rankOf = k => 1 + Object.keys(totals).filter(j => (totals[j] || 0) > (totals[k] || 0)).length;
+  (S.teams || []).forEach((t, k) => { totals[k] = 0; worst[k] = 1; });
+  (q.log || []).forEach(l => { Object.entries(l.pts || {}).forEach(([k, p]) => { totals[k] = (totals[k] || 0) + (+p || 0); }); Object.keys(totals).forEach(k => { worst[k] = Math.max(worst[k], rankOf(k)); }); });
+  const climb = {}; Object.keys(totals).forEach(k => { climb[k] = worst[k] - rankOf(k); });
+  const tot = k => (q.scores || {})[k] || 0;
+  const top = (o, min, lowIsBest) => { const ks = Object.keys(o).filter(k => (S.teams || [])[k] && o[k] > (min || 0)); ks.sort((a, b) => (lowIsBest ? o[a] - o[b] : o[b] - o[a]) || tot(b) - tot(a) || a - b); return ks[0]; };
+  const out = [], put = (id, name, ic, k, sub) => { if (k != null) out.push({ id, name, ic, k, sub }); };
+  const f = top(fast, 0); put("fast", "fastest fingers", "fast", f, f != null ? fast[f] + (fast[f] === 1 ? " first correct answer" : " first correct answers") : "");
+  const b = top(bluff, 0); put("bluff", "best bluffer", "bluff", b, b != null ? bluff[b] + (bluff[b] === 1 ? " vote fooled" : " votes fooled") : "");
+  const m = top(mapPts, 0); put("map", "map master", "map", m, m != null ? (mapDist[m] != null ? Math.round(mapDist[m]).toLocaleString("en-GB") + " miles off in total" : mapPts[m] + " points from the maps") : "");
+  const u = top(uniq, 0); put("uniq", "unique thinker", "uniq", u, u != null ? uniq[u] + (uniq[u] === 1 ? " answer nobody else gave" : " answers nobody else gave") : "");
+  const c = top(climb, 1); put("up", "comeback kid", "up", c, c != null ? "climbed " + climb[c] + " places" : "");
+  const j = top(jok, 0); put("joker", "most jokers", "joker", j, j != null ? "the joker paid +" + hp(jok[j]) : "");
+  return out;
+}
+const awId = q => String(q.started || 0) + ":" + q.rounds.length;
+const AW = { id: null, done: null, running: false, t: [] };
+const wantAwards = q => {
+  if (q.stage !== "done" || q.r < q.rounds.length - 1 || q.review || q.ex || !pro("awards")) return false;
+  if (AW.done === awId(q)) return false;
+  return awardList(q).length > 0 || (AW.done = awId(q), false);
+};
+function awardsHTML(q) {
+  const L = awardList(q);
+  return '<div class="qawards"><h1 class="qtitle sm">awards</h1><div class="aw-grid n' + L.length + '">' + L.map((a, i) => '<div class="aw" data-i="' + i + '" style="--c:' + col(a.k) + '"><span class="aw-ic">' + AICON[a.ic] + '</span><p class="qkick">' + e(a.name) + '</p><b class="aw-t">' + av(a.k) + e(tn(a.k)) + '</b><span class="aw-s">' + e(a.sub) + '</span></div>').join("") + '</div></div>';
+}
+function awardsAnim(el, q, r) {
+  const id = awId(q), cards = Array.from(el.querySelectorAll(".aw")), g = gen;
+  AW.id = id; AW.running = true; AW.t.forEach(clearTimeout); AW.t = [];
+  const go = (ms, fn) => AW.t.push(setTimeout(() => { if (g === gen) fn(); }, ms));
+  const end = () => { AW.running = false; AW.done = id; sig = ""; const h = document.getElementById("qhost") || el; render(el); };
+  if (still) { cards.forEach(c => c.classList.add("on")); go(6500, end); return; }
+  const step = 2600, t0 = 900;
+  cards.forEach((c, i) => {
+    go(t0 + i * step, () => { c.classList.add("on"); A(c, [{ opacity: 0, transform: "translateY(40px) scale(.85)" }, { opacity: 1, transform: "scale(1.06)", offset: .65 }, { opacity: 1, transform: "none" }], { duration: 750, easing: SPR }); A(c.querySelector(".aw-ic"), [{ transform: "scale(0) rotate(-30deg)" }, { transform: "none" }], { duration: 700, delay: 150, easing: SPR }); if (!S.soundOff) play("award"); if (i === cards.length - 1) confetti(); });
+  });
+  go(t0 + cards.length * step + 3200, end);
+}
+
 /* ---------- end of round ---------- */
 function roundPts(q, r) {
   const rp = {}; let n = 0; const t = String(r.title || "");
@@ -428,22 +554,58 @@ function roundPts(q, r) {
 const hp = n => { n = Math.round((+n || 0) * 2) / 2; return n < 0 ? "−" + Math.abs(n) : String(n); }; // the number font has no ½, so halves show as .5
 // the scoreboard after the middle round gets the big last-to-first reveal too
 const isHalfway = q => { const n = (q.rounds || []).filter(x => !x.tb).length; return n >= 4 && q.r === Math.ceil(n / 2) - 1; };
-function doneHTML(q, r) {
+function boardData(q, r) {
   const last = q.r >= q.rounds.length - 1, rp = roundPts(q, r), sc_ = q.scores || {};
   const rows = (S.teams || []).map((t, k) => ({ k, n: tn(k), rp: rp[k] || 0, tot: sc_[k] || 0, before: (sc_[k] || 0) - (rp[k] || 0) }));
   const after = rows.slice().sort((a, b) => b.tot - a.tot || b.rp - a.rp || a.k - b.k);
   const bef = rows.slice().sort((a, b) => b.before - a.before || a.k - b.k);
   const hasBefore = rows.some(x => x.before !== 0);
   after.forEach((x, i) => { x.rank = i + 1; x.was = bef.findIndex(y => y.k === x.k) + 1; });
-  const max = Math.max(1, ...rows.map(x => x.tot)), top = after.length ? after[0].tot : 0;
+  const top = after.length ? after[0].tot : 0;
   const win = last && after.length ? after.filter(x => x.tot === top) : [];
-  const halfw = !last && isHalfway(q);
-  return '<div class="qdone' + (last || halfw ? ' final' : '') + '"><h1 class="qtitle sm">' + (last ? 'final scores' : halfw ? 'halfway scores' : 'after round ' + (q.r + 1)) + '</h1>' +
+  return { last, rows, after, hasBefore, win, halfw: !last && isHalfway(q), streak: streakOf(q) };
+}
+const boardSig = q => JSON.stringify(q.scores || {}) + "|" + (q.log || []).length;
+function rowHTML(x, d) {
+  const dd = x.was - x.rank, mt = !d.hasBefore ? '' : dd > 0 ? '▲ ' + dd : dd < 0 ? '▼ ' + -dd : '–', mc = !d.hasBefore ? '' : dd > 0 ? 'up' : dd < 0 ? 'dn' : '', sk = d.streak[x.k] || 0;
+  return '<div class="sb' + (d.win.includes(x) ? ' champ' : '') + '" data-k="' + x.k + '" data-rank="' + x.rank + '" data-was="' + x.was + '" data-before="' + x.before + '" data-tot="' + x.tot + '" style="--c:' + col(x.k) + '"><span class="sbk">' + x.rank + '</span><span class="sbn"><i></i>' + av(x.k) + '<b>' + e(x.n) + '</b>' + (sk >= 3 ? '<em class="sbs">' + BOLT_IC + 'on a streak · ' + sk + '</em>' : '') + '</span><span class="sbp">' + (x.rp > 0 ? '+' + hp(x.rp) : x.rp < 0 ? hp(x.rp) : '') + '</span><span class="sbm ' + mc + '">' + mt + '</span><span class="sbt">' + hp(x.tot) + '</span>' + (!d.last && x.rank === 1 && x.tot > 0 ? '<em class="sblead">in the lead</em>' : '') + '</div>';
+}
+// the round-end podium: second, first, third
+function podiumHTML(d) {
+  const t = d.after.filter(x => x.tot > 0 || d.after.length < 3).slice(0, 3); if (t.length < 2) return '';
+  const o = t.length === 2 ? [t[1], t[0]] : [t[1], t[0], t[2]];
+  return '<div class="tvpod" aria-hidden="true">' + o.map(x => '<div class="pd p' + x.rank + '" style="--c:' + col(x.k) + '"><span>' + av(x.k) + e(x.n) + '</span><i><b>' + x.rank + '</b></i></div>').join("") + '</div>';
+}
+function doneHTML(q, r) {
+  const d = boardData(q, r), { last, after, win, halfw } = d;
+  return '<div class="qdone' + (last || halfw ? ' final' : '') + '"><div class="qdh"><h1 class="qtitle sm">' + (last ? 'final scores' : halfw ? 'halfway scores' : 'after round ' + (q.r + 1)) + '</h1>' + (after.length > 1 ? podiumHTML(d) : '') + '</div>' +
     (win.length ? '<div class="tvwin">' + CROWN + '<span>winners: ' + win.map(x => e(x.n)).join(" & ") + '</span></div>' : '') +
-    (after.length ? '<div class="qrows">' + after.map(x => { const d = x.was - x.rank, mt = !hasBefore ? '' : d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + -d : '–', mc = !hasBefore ? '' : d > 0 ? 'up' : d < 0 ? 'dn' : '';
-      return '<div class="sb' + (win.includes(x) ? ' champ' : '') + '" data-rank="' + x.rank + '" data-was="' + x.was + '" data-before="' + x.before + '" data-tot="' + x.tot + '" style="--c:' + col(x.k) + '"><span class="sbk">' + x.rank + '</span><span class="sbn"><i></i><b>' + e(x.n) + '</b></span><span class="sbp">' + (x.rp > 0 ? '+' + hp(x.rp) : x.rp < 0 ? hp(x.rp) : '') + '</span><span class="sbm ' + mc + '">' + mt + '</span><span class="sbt">' + hp(x.tot) + '</span>' + (!last && x.rank === 1 && x.tot > 0 ? '<em class="sblead">in the lead</em>' : '') + '</div>'; }).join("") + '</div>' : '<p class="qrules">no teams yet</p>') + '</div>';
+    (after.length ? '<div class="qrows">' + after.map(x => rowHTML(x, d)).join("") + '</div>' : '<p class="qrules">no teams yet</p>') + '</div>';
+}
+// the scores changed while the board is up (a score fix, an undo): rows slide to their new places and the totals count up
+function flipBoard(el, q, r) {
+  const box = el.querySelector(".qrows"); if (!box) return;
+  const d = boardData(q, r), old = {};
+  box.querySelectorAll(".sb").forEach(b => { old[b.dataset.k] = { y: b.getBoundingClientRect().top, tot: +b.dataset.tot }; });
+  const frag = document.createElement("div"); frag.innerHTML = d.after.map(x => rowHTML(x, d)).join("");
+  const by = {}; box.querySelectorAll(".sb").forEach(b => { by[b.dataset.k] = b; });
+  Array.from(frag.children).forEach(nw => {
+    const k = nw.dataset.k, cur = by[k]; if (!cur) { box.append(nw); return; }
+    ["data-rank", "data-was", "data-before", "data-tot", "class"].forEach(a => cur.setAttribute(a, nw.getAttribute(a)));
+    cur.innerHTML = nw.innerHTML.replace(/>[^<]*<\/span><span class="sbm/, m => m); box.append(cur);
+    const to = +nw.dataset.tot; if (!still && old[k] && old[k].tot !== to) { const n = cur.querySelector(".sbt"); n.textContent = hp(old[k].tot); countFrom(n, old[k].tot, to, 700, 0); }
+  });
+  if (still) return;
+  box.querySelectorAll(".sb").forEach(b => { const o = old[b.dataset.k]; if (!o) return; const dy = o.y - b.getBoundingClientRect().top; if (Math.abs(dy) > 1) A(b, [{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 800, easing: "cubic-bezier(.5,0,.2,1)", fill: "both" }); else if (+b.dataset.tot !== o.tot) A(b, [{ boxShadow: "0 0 0 0 transparent" }, { boxShadow: "0 0 0 2px var(--c), 0 0 34px var(--c)", offset: .3 }, { boxShadow: "0 0 0 0 transparent" }], { duration: 900, fill: "none" }); });
+  if (!S.soundOff) play("pop");
+}
+function podAnim(el) {
+  const ps = Array.from(el.querySelectorAll(".pd")); if (!ps.length) return;
+  const order = ps.slice().sort((a, b) => b.className.slice(-1) - a.className.slice(-1));
+  order.forEach((p, i) => { A(p.querySelector("i"), [{ transform: "scaleY(0)" }, { transform: "scaleY(1.08)", offset: .7 }, { transform: "none" }], { duration: 700, delay: 300 + i * 420, easing: OUT }); A(p.querySelector("span"), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: 700 + i * 420 }); });
 }
 function doneAnim(el, q, r) {
+  podAnim(el);
   const last = q.r >= q.rounds.length - 1, rows = Array.from(el.querySelectorAll(".sb")), n = rows.length;
   if (!last && !isHalfway(q)) return roundBoard(el, rows);
   // final: last place first, winner last
@@ -495,7 +657,7 @@ function confetti() {
 // each team hands its sheet to the next team along
 function swapHTML() {
   const T = S.teams || [], n = T.length; if (n < 2) return "";
-  return '<div class="tvswap">' + T.map((t, k) => '<span style="--c:' + col(k) + '"><i></i><b>' + e(tn(k)) + '</b> marks <b>' + e(tn((k + 1) % n)) + '</b></span>').join("") + '</div>';
+  return '<div class="tvswap">' + T.map((t, k) => '<span style="--c:' + col(k) + '"><i></i>' + av(k) + '<b>' + e(tn(k)) + '</b> marks <b>' + e(tn((k + 1) % n)) + '</b></span>').join("") + '</div>';
 }
 function markHTML(q, r) {
   const tune = r.type === "tune", items = r.items || [];
@@ -506,8 +668,8 @@ function markHTML(q, r) {
 }
 
 /* ---------- number reveals: price is right, closest wins, spot the elf ---------- */
-const gRow = (k, val, cls, badge) => '<div class="tvg' + (cls ? ' ' + cls : '') + '" data-k="' + k + '" style="--c:' + col(k) + '"><i></i><span>' + e(tn(k)) + '</span><em>' + e(val) + '</em>' + (badge || '') + '</div>';
-const NORMAL = { background: "rgba(20,24,22,.84)", borderColor: "rgba(243,243,241,.18)" };
+const gRow = (k, val, cls, badge) => '<div class="tvg' + (cls ? ' ' + cls : '') + '" data-k="' + k + '" style="--c:' + col(k) + '"><i></i>' + av(k) + '<span>' + e(tn(k)) + '</span><em>' + e(val) + '</em>' + (badge || '') + '</div>';
+const NORMAL = { background: "color-mix(in srgb,var(--panel-bg,#141816) 84%,transparent)", borderColor: "color-mix(in srgb,var(--paper,#F3F3F1) 18%,transparent)" };
 function priceReveal(q, r, it, R) {
   const box = document.getElementById("qpr"); if (!box) return;
   const ans = R.answers || {}, bust = R.bust || [], pts = R.pts || {}, truth = +it.price, f = v => isNum(v) ? "£" + (+v).toFixed(2) : "?";
@@ -544,7 +706,7 @@ function elfReveal(q, r, it, R) {
   const box = document.getElementById("qelfr"); if (!box) return;
   const ans = R.answers || {}, pts = R.pts || {}, truth = R.truth, fmt = v => isNum(v) ? (+v).toLocaleString("en-GB") : "?";
   const ks = (R.order || []).concat(R.bust || []).filter((k, i, a) => a.indexOf(k) === i && isNum(ans[k]));
-  box.innerHTML = '<div class="tvbign"><small>the elf appeared</small><b id="qcu">' + fmt(truth) + '</b><small>times</small></div><div class="tvcol">' + (ks.length ? ks.map((k, i) => gRow(k, fmt(ans[k]), i === 0 && pts[k] ? 'win' : '', pts[k] ? '<b class="pt">+' + pts[k] + '</b>' : '')).join("") : '<p class="tvnote">no guesses this time</p>') + '</div>';
+  box.innerHTML = '<div class="tvbign"><small>the ' + hiderName() + ' appeared</small><b id="qcu">' + fmt(truth) + '</b><small>times</small></div><div class="tvcol">' + (ks.length ? ks.map((k, i) => gRow(k, fmt(ans[k]), i === 0 && pts[k] ? 'win' : '', pts[k] ? '<b class="pt">+' + pts[k] + '</b>' : '')).join("") : '<p class="tvnote">no guesses this time</p>') + '</div>';
   const st = Math.min(800, 4000 / Math.max(1, ks.length)), t1 = 300 + ks.length * st + 1000;
   box.querySelectorAll(".tvg").forEach((g, i) => A(g, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 1, transform: "none" }], { delay: 300 + i * st }));
   A(box.querySelector(".tvbign"), [{ opacity: 0, transform: "scale(.8)" }, { opacity: 1, transform: "none" }], { delay: t1 - 300 });
@@ -569,7 +731,7 @@ function firstReveal(q, r, it, R) {
   document.querySelectorAll(".qvotes .tc").forEach((c, i) => A(c, [{ opacity: 0, transform: "translateY(-50px)" }, { opacity: 1, transform: "translateY(6px)", offset: .7 }, { opacity: 1, transform: "none" }], { duration: 600, delay: 400 + i * st, easing: SPR }));
   yrs.forEach(y => A(y, [{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "scale(1.2)", offset: .6 }, { opacity: 1, transform: "none" }], { duration: 700, delay: tv, easing: SPR }));
   later(tv + 900, () => { cards.forEach(c => { if (c.dataset.cls) c.className = c.dataset.cls; }); document.querySelectorAll('.qvotes .tc[data-ok="1"]').forEach(c => c.classList.add("ok")); });
-  if (w >= 0) { const wc = cards[w]; if (wc) A(wc, [{ boxShadow: "0 0 0 rgba(212,255,82,0)", transform: "scale(1)" }, { boxShadow: "0 0 90px rgba(212,255,82,.85)", transform: "scale(1.04)", offset: .5 }, {}], { duration: 1000, delay: tv + 900, fill: "none" }); }
+  if (w >= 0) { const wc = cards[w]; if (wc) A(wc, [{ boxShadow: "0 0 0 transparent", transform: "scale(1)" }, { boxShadow: "0 0 90px var(--brand)", transform: "scale(1.04)", offset: .5 }, {}], { duration: 1000, delay: tv + 900, fill: "none" }); }
   document.querySelectorAll(".qvotes .tc b").forEach(b => A(b, [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1.5)", offset: .6 }, { opacity: 1, transform: "none" }], { duration: 600, delay: tv + 1300, easing: SPR }));
 }
 window.QuizTV = { render, reset() { sig = ""; } };

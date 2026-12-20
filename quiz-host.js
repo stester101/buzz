@@ -245,7 +245,7 @@ function elfNote() {
   if (Date.now() < (n.at || n.id) + ELF_OUT) return { cls: "out", text: "the elf is out now", sub: where + " of the tv" };
   return { cls: "gone", text: "the elf has gone", sub: E.shown + " of " + E.target + " appearances so far" };
 }
-const elfHTML = () => { const n = elfNote(); return n ? '<span class="elfico">🧝</span><b>' + n.text + '</b><span>' + n.sub + '</span>' : ''; };
+const elfHTML = () => { const n = elfNote(); return n ? '<span class="elfico">elf</span><b>' + n.text + '</b><span>' + n.sub + '</span>' : ''; };
 function maybeElf() {
   const q = Q(), E = q.elf; elfOff();
   if (!E.on || E.shown >= E.target) return;
@@ -269,7 +269,7 @@ function addBreak(mins) { const q = Q(); if (!q.brk || !q.brk.on) return; q.brk.
 /* ---------- practice question: no points, just proves every phone works ---------- */
 function setPractice(on) {
   const q = Q();
-  const plain = typeof S !== "undefined" && S.theme === "plain";
+  const plain = !(window.xmas && xmas());
   if (on) {
     if (S.phase === "quiz" && ["ask", "closed", "vote", "mark", "score"].includes(q.stage)) return;
     q.prac = { on: true, id: Date.now() };
@@ -283,7 +283,7 @@ function setPractice(on) {
 }
 /* ---------- tie-breaker: level at the top after the last round -> one closest-wins question just for them ---------- */
 const DEF_TIE_XMAS = { q: "How many minutes are there in the whole of December?", a: 44640, u: "minutes" }, DEF_TIE_PLAIN = { q: "How many minutes are there in a week?", a: 10080, u: "minutes" };
-const defTie = () => typeof S !== "undefined" && S.theme === "plain" ? DEF_TIE_PLAIN : DEF_TIE_XMAS;
+const defTie = () => window.xmas && xmas() ? DEF_TIE_XMAS : DEF_TIE_PLAIN;
 const tieQ = () => Q().tieq || defTie();
 function tiedTop() {
   const n = teamsN(), s = Q().scores; if (n < 2) return [];
@@ -311,6 +311,12 @@ function saveResults() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xFEFF) + resultsCSV()], { type: "text/csv" })); a.download = "quiz-results.csv"; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+// forget scores, answers, the elf count and the clock; rounds and questions stay
+function freshShow() {
+  const q = Q(); leave(); q.rounds = q.rounds.filter(x => !x.tb);
+  Object.assign(q, { scores: {}, log: [], results: {}, seen: {}, started: 0, r: 0, i: -1, stage: "intro", mi: -1, review: false, locked: [], pause: 0, brk: null, prac: null, jokers: {}, ex: false, clue: 0, manualBuzz: null });
+  q.elf.shown = 0; q.elf.now = null; P2().setPrompt("idle"); save(); renderHost();
+}
 /* ---------- stages ---------- */
 function ensureTv() { if (S.phase !== "quiz") S.phase = "quiz"; const q = Q(); if (!q.started) q.started = Date.now(); }
 function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, how: PAPER(r.type) ? "pen" : "phone" }; }
@@ -364,7 +370,7 @@ export const REASONS = [["near", "near miss", .5], ["name", "best team name", 1]
 // any team, any moment: +1, -1, a half point, or a named bonus or penalty. goes in the log like everything else
 function adjust(k, d, why) {
   d = Math.round((+d || 0) * 2) / 2; if (!d || !(S.teams || [])[k]) return;
-  addPts("\u270e " + (why || "changed by hand"), { [k]: d });
+  addPts((why || "changed by hand"), { [k]: d });
   flash(tname(k) + " " + fmtP(d) + (why ? " \u00b7 " + why : ""), d > 0);
   save(); renderHost();
 }
@@ -450,8 +456,17 @@ function ask(exStart) {
   else P2().setPrompt("idle", Object.assign(m, { rules: r.type === "tune" ? "listen, then write the song and artist on your sheet." : "write your answer on your team's sheet.", q: r.type === "paper" ? it.q : "", title: q.ex ? "practice " + (r.type === "tune" ? "song" : "question") : r.type === "tune" ? "song " + (q.i + 1) : "question " + (q.i + 1) }));
   save(); renderHost();
 }
+// how long each team took to answer, in seconds from the moment the question opened (kept for the stats tab)
+function recordTimes(R) {
+  try {
+    const pid = +((S.live && S.live.prompt) || {}).id || 0, t = {};
+    Object.entries(liveAns()).forEach(([k, a]) => { if (a && typeof a.t === "number" && pid) { const s = (a.t - pid) / 1000; if (s >= 0 && s < 600) t[k] = Math.round(s * 10) / 10; } });
+    if (Object.keys(t).length) R.times = Object.assign(R.times || {}, t);
+  } catch (e) {}
+}
 function closeAsk() {
   const q = Q(), r = round(), it = item(), R = res(); if (!it || q.stage !== "ask") return;
+  if (R && !q.ex) recordTimes(R);
   if (phonesDown() && PHONE(r.type) && q.ex) { P2().closePrompt(); return reveal(); }
   if (phonesDown() && PHONE(r.type)) { P2().closePrompt(); q.stage = "score"; q.grid = {}; save(); renderHost(); return; }
   if (r.type === "map") {
@@ -527,7 +542,7 @@ function firstBuzz() {
 }
 function judge(ok, half) {
   const q = Q(), R = res(), b = firstBuzz(); if (b == null || q.stage !== "ask") return;
-  if (ok) { R.winner = b; R.pts = { [b]: half ? Math.round(pointsNow()) / 2 : pointsNow() }; R.jok = 0; q.manualBuzz = null; reveal(); }
+  if (ok) { try { const pid = +((S.live && S.live.prompt) || {}).id || 0, bz = ((S.live || {}).buzz || []).find(x => x.team === b); if (bz && pid && !q.ex) { const s = (bz.t - pid) / 1000; if (s >= 0 && s < 600) R.times = Object.assign(R.times || {}, { [b]: Math.round(s * 10) / 10 }); } } catch (e) {} R.winner = b; R.pts = { [b]: half ? Math.round(pointsNow()) / 2 : pointsNow() }; R.jok = 0; q.manualBuzz = null; reveal(); }
   else { P2().lockTeam(b); if (round().type === "clue" || round().type === "pixel") P2().clearBuzz(true); /* clue ladder and pixel: everyone else gets a fresh buzz */ q.locked = Array.from(new Set([...(q.locked || []), b])); q.manualBuzz = null; if (q.pause) { q.t0 += Date.now() - q.pause; q.pause = 0; } save(); renderHost(); }
 }
 // paper rounds: after the last question, swap sheets and reveal answers one by one, then type scores
@@ -666,7 +681,7 @@ function sheetHTML(q) {
 function html() {
   const q = Q(), r = round();
   if (!q.rounds.length) return '<section class="panel lead"><h2>run show</h2><p class="sub">no rounds yet. build them in the quiz builder tab, then come back here to run them.</p></section>';
-  if (r) return '<section class="show"><div class="shownow panel lead">' + nowHTML(q, r) + '</div><aside class="showsheet panel">' + sheetHTML(q) + '</aside></section>';
+  if (r) return (window.Autopilot ? Autopilot.switchHTML() : '') + '<section class="show"><div class="shownow panel lead">' + nowHTML(q, r) + '</div><aside class="showsheet panel">' + sheetHTML(q) + '</aside></section>';
   return '';
 }
 function nowHTML(q, r) {
@@ -709,9 +724,9 @@ function nowHTML(q, r) {
   const label = primaryLabel();
   const nx = q.stage !== "done" && (q.stage === "intro" && hasEx(r) ? EXQ[r.type] : items(r)[q.ex ? 0 : q.i + 1]), canBack = !(q.stage === "intro" && q.r === 0);
   h += '<div class="nowctl"><button class="btn" data-q="back"' + (canBack ? '' : ' disabled') + '>← back</button>' + (label ? '<button class="btn main big" data-q="primary">' + label + '</button>' : '<span class="sub grow">that was the last round. the tv shows the final scores.</span><button class="btn" data-q="winpic">save the results picture</button>') +
-    ((q.stage === "vote" || (q.stage === "ask" && askDur(r))) && !(BUZZ(r.type) && firstBuzz() != null) ? '<button class="btn" data-q="hold">' + (q.pause ? '▶ resume timer' : '❚❚ pause timer') + '</button>' : '') +
+    ((q.stage === "vote" || (q.stage === "ask" && askDur(r))) && !(BUZZ(r.type) && firstBuzz() != null) ? '<button class="btn" data-q="hold">' + (q.pause ? 'resume timer' : 'pause timer') + '</button>' : '') +
     ((q.stage === "vote" || (q.stage === "ask" && askDur(r))) && r.type !== "pixel" ? '<button class="btn" data-q="more">+10 seconds</button>' : '') +
-    (q.stage === "reveal" && !q.review && !PAPER(r.type) && r.type !== "elf" && R && R.scored ? '<button class="btn warn" data-q="unjudge">↶ undo this result</button>' : '') +
+    (q.stage === "reveal" && !q.review && !PAPER(r.type) && r.type !== "elf" && R && R.scored ? '<button class="btn warn" data-q="unjudge">undo this result</button>' : '') +
     (q.review ? '<button class="btn warn" data-q="reask">ask it again (takes its points back)</button>' : '') + '</div>' +
     (nx && r.type !== "elf" ? '<p class="sub nextup">next: ' + esc3(itemLabel(r, nx)) + '</p>' : '') +
     '<p class="sub">space or → does the main button. ← goes back. tap any question on the run sheet to jump to it.</p>' + extrasHTML(q, r) + '</div>';
@@ -723,7 +738,7 @@ const steps = (a, k) => [-1, -.5, .5, 1].map(d => half(d).replace("%", a).replac
 function jokHTML(q, r) {
   if (!jokersOn() || r.tb || !(q.stage === "intro" || (q.ex && q.i < 0)) || !teamsN()) return "";
   const J = q.jokers || {};
-  return '<div class="jok"><span class="sub">jokers: a team can double its points on this round (once a night). teams tap it on their phone, or tap it here for them:</span><div class="row">' + (S.teams || []).map((t, k) => { const on = J[k] === q.r, used = J[k] != null && !on; return '<button class="btn sm' + (on ? ' main' : '') + '" data-q="jok" data-k="' + k + '"' + (used ? ' disabled title="joker already used in round ' + (J[k] + 1) + '"' : '') + '>' + (on ? '\ud83c\udccf ' : '') + esc3(t.name) + (used ? ' (used)' : '') + '</button>'; }).join("") + '</div></div>';
+  return '<div class="jok"><span class="sub">jokers: a team can double its points on this round (once a night). teams tap it on their phone, or tap it here for them:</span><div class="row">' + (S.teams || []).map((t, k) => { const on = J[k] === q.r, used = J[k] != null && !on; return '<button class="btn sm' + (on ? ' main' : '') + '" data-q="jok" data-k="' + k + '"' + (used ? ' disabled title="joker already used in round ' + (J[k] + 1) + '"' : '') + '>' + (on ? 'joker: ' : '') + esc3(t.name) + (used ? ' (used)' : '') + '</button>'; }).join("") + '</div></div>';
 }
 function amendHTML(r, R) {
   return '<details class="amend"' + (amendOpen ? ' open' : '') + '><summary>re-mark an answer (marked right but it was wrong, or the other way)</summary><p class="sub">change a team\u2019s points for this question. scores and phones update.</p>' +
@@ -786,7 +801,7 @@ document.addEventListener("click", e => {
   else if (a === "tvquiz") { ensureTv(); save(); renderHost(); }
   else if (a === "restart") { if (b.dataset.arm) startRound(q.r); else { b.dataset.arm = 1; b.textContent = "tap again (keeps scores)"; } }
   else if (a === "zero") { if (b.dataset.arm) { q.scores = {}; q.log = []; Object.values(q.results).forEach(x => x.scored = false); save(); renderHost(); } else { b.dataset.arm = 1; b.textContent = "tap again to reset"; } }
-  else if (a === "fresh") { if (b.dataset.arm) { leave(); q.rounds = q.rounds.filter(x => !x.tb); Object.assign(q, { scores: {}, log: [], results: {}, seen: {}, started: 0, r: 0, i: -1, stage: "intro", mi: -1, review: false, locked: [], pause: 0, brk: null, prac: null }); q.elf.shown = 0; q.elf.now = null; P2().setPrompt("idle"); save(); renderHost(); } else { b.dataset.arm = 1; b.textContent = "tap again: clears scores, answers, elf, clock"; } }
+  else if (a === "fresh") { if (b.dataset.arm) { freshShow(); } else { b.dataset.arm = 1; b.textContent = "tap again: clears scores, answers, elf, clock"; } }
   else if (a === "undo") undo();
   else if (a === "tie") { if (!runTie()) { const m = document.getElementById("tiemsg"); if (m) m.textContent = "type a question and a number answer first."; } }
   else if (a === "results") saveResults();
@@ -932,6 +947,6 @@ function act(a, v) {
 }
 window.QuizHost = {
   html, playJoker, adjust, fmtP, jokerNames, swapOf, halfway, clock, Q, elfNote, act, remoteView, sayLine, estAll: () => Q().rounds.filter(r => !r.tb).reduce((s, x) => s + estMin(x), 0), setBreak, addBreak, setPractice, tiedTop, resultsCSV, current: () => ({ r: round(), it: item(), stage: Q().stage }), res: () => res(),
-  startRound, goto, back, key(e) { if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); primary(); } else if (e.key === "ArrowLeft") { e.preventDefault(); back(); } }
+  startRound, goto, back, undo, freshShow, firstBuzz, tname, key(e) { if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); primary(); } else if (e.key === "ArrowLeft") { e.preventDefault(); back(); } }
 };
 if (view === "host") { Q(); renderHost(); }

@@ -1,108 +1,261 @@
 <!doctype html>
 <html lang="en" data-doc>
 <head>
-<meta charset="utf-8"><link rel="stylesheet" href="./assets/tokens.css"><script src="./assets/theme.js"></script><script src="./assets/pro.js" defer></script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="./img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./img/icon-180.png"><meta name="description" content="Run a team pub quiz from a laptop and a TV. Captains answer on their phones and the scores add up themselves. Free, nothing to install."><meta name="theme-color" content="#2C302C"><meta property="og:title" content="Quiz Night"><meta property="og:description" content="Run a team pub quiz from a laptop and a TV. Captains answer on their phones and the scores add up themselves. Free, nothing to install."><meta property="og:image" content="https://stester101.github.io/buzz/img/og.png"><meta property="og:url" content="https://stester101.github.io/buzz/"><meta name="twitter:card" content="summary_large_image">
-<title>Quiz Night: run a team quiz from your laptop</title>
+<link rel="stylesheet" href="./assets/tokens.css"><link rel="stylesheet" href="./assets/site.css">
+<script src="./assets/theme.js"></script><script src="./assets/site.js"></script><script src="./assets/pro.js" defer></script>
 <script>if(location.hash==="#tv")location.replace("./host.html#tv");</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@500;600;700&family=DM+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--ink:#373C37;--ink-deep:#2C302C;--panel:#424842;--paper:#F3F3F1;--stone:#CCCCC7;--muted:#A9ABA4;--lime:#D4FF52;--on-lime:#2B2F2B;--coral:#F0787D;--line:rgba(243,243,241,.14)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ink-deep);color:var(--paper);font:16px/1.6 Onest,system-ui,sans-serif}
-.wrap{max-width:920px;margin:0 auto;padding:48px 16px 80px}
-h1,h2,h3{font-family:Cabin,sans-serif;line-height:1.15;margin:0}
-h1{font-size:clamp(36px,7vw,60px);letter-spacing:-.02em}
-h1 i{font-style:normal;color:var(--lime)}
-h2{font-size:24px;margin:56px 0 14px}
-h3{font-size:18px;margin:0 0 4px}
-p{color:var(--stone)}
-a{color:var(--lime)}
-.lead{font-size:19px;max-width:58ch;margin:14px 0 0}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
-.btn{display:inline-block;text-decoration:none;font-family:Cabin,sans-serif;font-weight:600;border-radius:12px;padding:12px 20px;background:var(--panel);color:var(--paper);border:0;font-size:16px;cursor:pointer}
-.btn.main{background:var(--lime);color:var(--on-lime)}
-.btn:hover{filter:brightness(1.08)}
-.btn.sm{padding:8px 14px;font-size:14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.card{background:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card p{margin:4px 0 14px;font-size:15px}
-.card .meta{font-family:"DM Mono",monospace;font-size:12.5px;color:var(--muted);margin:0 0 12px}
-.card .row{display:flex;gap:8px;flex-wrap:wrap}
-ol.how{counter-reset:s;list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-ol.how li{counter-increment:s;background:var(--ink);border-radius:14px;padding:14px 16px 14px 52px;position:relative;color:var(--stone);font-size:15px}
-ol.how li::before{content:counter(s);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--on-lime);font:700 14px/26px Cabin,sans-serif;text-align:center}
-ol.how b{color:var(--paper)}
-.foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
-.hint{font-size:15px;color:var(--muted);margin:14px 0 0;max-width:60ch}.hint b{color:var(--paper)}
-a.card.pick{display:block;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
-a.card.pick:hover{border-color:var(--lime);transform:translateY(-2px)}
-.card .go{font-family:Cabin,sans-serif;font-weight:600;color:var(--lime)}
-ol.how i,.faq i{font-style:normal;color:var(--paper)}
-.faq{display:grid;gap:8px}
-.faq details{background:var(--ink);border-radius:12px;padding:12px 16px}
-.faq summary{cursor:pointer;font-family:Cabin,sans-serif;font-weight:600;font-size:17px;color:var(--paper)}
-.faq p{margin:8px 0 2px}
-.dev{display:block;margin-top:6px;font-size:13px}
-</style>
+<title>buzz by testerlabs: a quiz night on your tv, phones are the buzzers</title>
+<meta name="description" content="Run a party quiz from a laptop and a tv. Each team joins with a phone and buzzes in. 11 round types, ready-made packs, party themes. Free to start, nothing for guests to install.">
+<meta name="theme-color" content="#0F1115">
+<link rel="icon" href="./img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./img/icon-180.png">
+<link rel="canonical" href="https://stester101.github.io/buzz/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="buzz by testerlabs">
+<meta property="og:title" content="buzz: a quiz night on your tv. phones are the buzzers.">
+<meta property="og:description" content="Run a party quiz from a laptop and a tv. Teams join with a phone and buzz in. Free to start.">
+<meta property="og:image" content="https://stester101.github.io/buzz/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://stester101.github.io/buzz/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://stester101.github.io/buzz/img/og.png">
 </head>
 <body>
+<!--hdr-->
+<a class="skip" href="#main">skip to content</a>
+<header class="site-header" id="top"><div class="wrap bar">
+<a class="brand" href="./" aria-label="buzz by testerlabs, home"><span class="logo"><b>&gt;</b>buzz</span><span class="by">by testerlabs</span></a>
+<nav class="menu" aria-label="main">
+<a class="link hide-s" href="./#how">how it works</a><a class="link hide-s" href="./#rounds">rounds</a><a class="link" href="./pricing.html">pricing</a><a class="link" href="./guide.html">guide</a><a class="link hide-s" href="./play.html">join</a><a class="btn btn-primary sm" href="./host.html">host a quiz</a>
+</nav></div></header>
+<!--/hdr-->
+<main id="main">
+
+<section class="hero">
 <div class="wrap">
-<h1>quiz <i>night</i></h1>
-<p class="lead">Host a team quiz on your TV. Each team answers on one phone, and the scores add up by themselves. Free, no sign-up, nothing to install.</p>
-<div class="btns">
-  <a class="btn main" href="#quizzes">choose a quiz</a>
-  <a class="btn" href="./host.html?quiz=quick&amp;demo=1">try it on your own first</a>
-</div>
-<p class="hint">Never hosted before? Press <b>try it on your own first</b>. It fills in pretend guests and teams, so you can click through a whole quiz in ten minutes.</p>
+  <div>
+    <p class="status"><i></i>free to start, no sign-up</p>
+    <h1>a quiz night on your tv. <span>phones are the buzzers.</span></h1>
+    <p class="lead">put the quiz on the tv. each team joins with one phone and buzzes in. the scores add themselves up.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="./host.html">host a quiz <span class="arrow">&rarr;</span></a>
+      <a class="btn" href="./play.html">join a quiz</a>
+    </div>
+    <p class="note">not sure yet? <a href="./host.html?quiz=quick&amp;demo=1">try a practice run</a> with pretend teams.</p>
+  </div>
 
-<h2 id="quizzes">1. choose a quiz</h2>
-<p>The questions are written for you. You can change any of them later.</p>
-<div class="grid">
-  <a class="card pick" href="./host.html?quiz=christmas"><h3>Christmas quiz</h3><p class="meta">about an hour · snow on the TV</p><p>Festive questions, maps, music and films, a bluffing round and a hidden elf to spot.</p><span class="go">use this quiz →</span></a>
-  <a class="card pick" href="./host.html?quiz=pub-quiz"><h3>Pub quiz</h3><p class="meta">about an hour · any time of year</p><p>General knowledge, famous places, maps, guess the year, and music and TV.</p><span class="go">use this quiz →</span></a>
-  <a class="card pick" href="./host.html?quiz=quick"><h3>Quick quiz</h3><p class="meta">about 20 min</p><p>A short one for a lunch break or a small group.</p><span class="go">use this quiz →</span></a>
-  <a class="card pick" href="./host.html" onclick="try{localStorage.setItem('bz_tab','builder')}catch(e){}"><h3>Write my own</h3><p class="meta">any length</p><p>Type your own questions in, one at a time. Pick a round type and fill in the boxes.</p><span class="go">start writing →</span></a>
+  <figure class="demo" aria-labelledby="democap">
+    <div class="tv" id="tv" data-t="lab" aria-hidden="true">
+      <div class="tv-top"><span>round 4 of 8 &middot; clue ladder</span><b id="tvpts">5 pts</b></div>
+      <div class="tv-q">who am i?</div>
+      <ol class="tv-clues" id="tvclues">
+        <li>i come from darkest peru</li>
+        <li>i was created by michael bond in 1958</li>
+        <li>i was found at a london railway station</li>
+        <li>i wear a duffel coat and a red hat</li>
+        <li>i love marmalade sandwiches</li>
+      </ol>
+      <div class="tv-ans" id="tvans"><small>team 2 got it</small><strong>paddington bear</strong></div>
+      <div class="tv-teams" id="tvteams">
+        <div class="tm"><span>team 1</span><b>12</b></div>
+        <div class="tm"><span>team 2</span><b>9</b></div>
+        <div class="tm"><span>team 3</span><b>11</b></div>
+        <div class="tm"><span>team 4</span><b>7</b></div>
+      </div>
+      <div class="tv-join"><span>join on your phone</span><b>KQWM</b></div>
+    </div>
+    <div class="phone" aria-hidden="true"><small>team 2</small><div class="pb" id="pb">buzz</div></div>
+    <figcaption id="democap" class="sr">what the tv shows in a clue ladder round: clues appear one at a time, a team buzzes in from its phone, and the scores update.</figcaption>
+  </figure>
 </div>
+</section>
 
-<h2>2. on the night</h2>
-<p>The app walks you through it one step at a time. Here's what it looks like:</p>
-<ol class="how">
-  <li><b>Plug the laptop into the TV.</b> The TV shows the same picture as the laptop.</li>
-  <li><b>Type your team names.</b> Or keep the ones the app suggests.</li>
-  <li><b>Scan the remote code</b> with your own phone. It shows you each answer and has a big next button.</li>
-  <li><b>Press start presenting.</b> Each team scans the code on the TV with one phone.</li>
-  <li><b>Press next</b> to move through the quiz. Every round starts with a practice question, and the scores add up by themselves.</li>
-</ol>
-
-<h2>what you need</h2>
-<div class="grid">
-  <div class="card"><h3>A laptop</h3><p>With Chrome or Edge and an internet connection.</p></div>
-  <div class="card"><h3>A TV</h3><p>Connected to the laptop with an HDMI cable. A projector works too. No second screen setup needed.</p></div>
-  <div class="card"><h3>Phones</h3><p>One for each team, and yours as the remote. Any smartphone, nothing to download. Pens and paper for the written rounds.</p></div>
+<section class="s alt" id="how">
+<div class="wrap">
+  <div class="head"><h2>how it works</h2><p>one laptop, one tv, one phone for each team. you are ready in a few minutes.</p></div>
+  <ol class="steps">
+    <li class="step"><h3>pick a quiz</h3><p>start from a ready-made pack or write your own questions. paste a text file if you have one.</p></li>
+    <li class="step"><h3>put it on the tv</h3><p>plug the laptop into the tv. each team scans the code on screen with one phone and picks a team name. no app to install.</p></li>
+    <li class="step"><h3>run the night</h3><p>press next. phones buzz, type, tap and drop pins. you judge the answers and buzz keeps the score.</p></li>
+  </ol>
 </div>
+</section>
 
-<h2>questions people ask</h2>
-<div class="faq">
-<details><summary>What if the TV doesn't show the quiz?</summary><p>Check the TV is on the right input (HDMI 1, HDMI 2...). If it shows a different picture from the laptop, press <i>Windows key + P</i> and choose <i>Duplicate</i>. On a Mac, press <i>Cmd + F1</i>.</p></details>
-<details><summary>Do I have to stand at the laptop?</summary><p>No. Scan the remote code with your phone and you can run the whole quiz from it, and see the answers, from anywhere in the room.</p></details>
-<details><summary>Do the guests need to download an app?</summary><p>No. The team captain points their phone camera at the code on the TV and taps the link. That's it.</p></details>
-<details><summary>What if a captain's phone dies?</summary><p>Anyone else in the team can join on their phone. Press <i>J</i> on the laptop to show the join code on the TV again.</p></details>
-<details><summary>What if I close the laptop or the page by mistake?</summary><p>Everything is saved on the laptop as you go. Open the same page again on the same laptop and you're back where you left off.</p></details>
-<details><summary>Do I need to sign up or pay?</summary><p>No. It's free and there's no account. You can sign in with Google if you want to keep your quiz and open it on another computer.</p></details>
-<details><summary>Will people understand the different rounds?</summary><p>Yes. Every round starts with a practice question that's worth no points, so everyone sees how it works on the TV and their phone before it counts.</p></details>
-<details><summary>Can I change the questions?</summary><p>Yes. Open <i>quiz builder</i> in the app and click any question to change it, or delete it. You can also set a timer for each round.</p></details>
-<details><summary>How many people can play?</summary><p>Any number. The app works out how many teams you need and shares people out evenly.</p></details>
-<details><summary>I marked an answer wrong. Can I fix it?</summary><p>Yes. After the answer shows, open <i>re-mark an answer</i> on the laptop (under the results) or <i>re-mark an answer (right ↔ wrong)</i> on your phone remote. Pick the team and press <i>−1</i>, <i>−½</i>, <i>+½</i> or <i>+1</i>. The scores update at once.</p></details>
-<details><summary>A team says their answer was right. What do I do?</summary><p>Teams will shout. You decide. If they are right, use <i>re-mark an answer</i> to give them the points. For a buzzer round, <i>½ close enough</i> gives half the points.</p></details>
-<details><summary>Can I give half points or a bonus?</summary><p>Yes. Open <i>score fixes, bonuses and messages</i> on the laptop, or <i>score fixes, bonuses, messages</i> on your phone remote. You can add or take points at any time. There are ready-made bonuses, such as best team name, and penalties, such as phones out. The TV shows a short notice.</p></details>
-<details><summary>What is a joker?</summary><p>Each team can play one joker a night. It doubles their points for one round. Teams tap it on their phone at the start of a round. At the start of a round you can also tap a team's name to play or cancel its joker for it. To switch jokers off, untick them in <i>score fixes, bonuses and messages</i>.</p></details>
-<details><summary>Does it work on a Mac?</summary><p>Yes. Use Chrome or Edge on any laptop.</p></details>
+<section class="s" id="rounds">
+<div class="wrap">
+  <div class="head"><h2>11 round types</h2><p>mix paper rounds with phone rounds so the room stays loud. every round starts with a practice question that scores nothing.</p></div>
+  <ul class="rounds">
+    <li><code>paper</code><b>general knowledge</b><span>teams write answers on paper, swap sheets and mark each other.</span></li>
+    <li><code>tune</code><b>guess that tune</b><span>you play a song, teams write the title and the artist.</span></li>
+    <li><code>unique</code><b>be unique</b><span>type an answer no other team will think of. only unique answers score.</span></li>
+    <li><code>map</code><b>pin the map</b><span>drop a pin on a map. the closest pin wins.</span></li>
+    <li><code>price</code><b>price is right</b><span>guess the price. closest without going over wins.</span></li>
+    <li><code>first</code><b>which came first?</b><span>two things, tap the one that happened first.</span></li>
+    <li><code>closest</code><b>closest wins</b><span>nobody knows the number, so everybody guesses. closest scores.</span></li>
+    <li><code>bluff</code><b>bluffage</b><span>write a believable fake answer, then spot the real one.</span></li>
+    <li><code>clue</code><b>clue ladder</b><span>clues get easier. buzz early for more points.</span></li>
+    <li><code>pixel</code><b>pixel reveal</b><span>a blurry picture sharpens on the tv. buzz when you know it.</span></li>
+    <li><code>elf</code><b>spot the elf</b><span>a hidden character appears all night. guess how often at the end.</span></li>
+  </ul>
 </div>
+</section>
 
-<p class="foot">Stuck? The <a href="./guide.html">full guide</a> explains every button. <span class="dev">Technical: <a href="./guide.html#own">run your own copy</a>.</span></p>
+<section class="s alt" id="packs">
+<div class="wrap">
+  <div class="head"><h2>ready-made packs</h2><p>pick one and host it in a tap. you can change any question afterwards.</p></div>
+  <div class="feats" id="packlist" aria-live="polite"><p class="muted">loading packs...</p></div>
+  <noscript><p><a href="./host.html">open the host page to see the packs</a></p></noscript>
 </div>
+</section>
+
+<section class="s" id="themes">
+<div class="wrap themes">
+  <div>
+    <div class="head" style="margin-bottom:var(--s4)"><h2>themes</h2><p>the lab theme is free. party themes change the colours on every screen and the scenery on the tv.</p></div>
+    <div class="seg" role="group" aria-label="pick a theme to preview" id="seg">
+      <button type="button" aria-pressed="true" data-t="lab"><span class="sw"><i style="background:#0F1115"></i><i style="background:#71AB97"></i></span>lab</button>
+      <button type="button" aria-pressed="false" data-t="christmas"><span class="sw"><i style="background:#232825"></i><i style="background:#D4FF52"></i></span>christmas</button>
+      <button type="button" aria-pressed="false" data-t="halloween"><span class="sw"><i style="background:#120E14"></i><i style="background:#FF8A2A"></i></span>halloween</button>
+      <button type="button" aria-pressed="false" data-t="birthday"><span class="sw"><i style="background:#101626"></i><i style="background:#FFC94A"></i></span>birthday</button>
+      <button type="button" aria-pressed="false" data-t="pub"><span class="sw"><i style="background:#14110D"></i><i style="background:#D9A441"></i></span>pub</button>
+    </div>
+    <p class="muted" id="themenote" aria-live="polite">lab is the testerlabs look, and it is free.</p>
+  </div>
+  <div class="tv" id="tv2" data-t="lab" aria-hidden="true">
+    <div class="tv-top"><span>round 2 of 7 &middot; closest wins</span><b>25 s</b></div>
+    <div class="tv-q">how tall is mount everest, in metres?</div>
+    <ol class="tv-clues"><li>teams are typing their guesses</li></ol>
+    <div class="tv-teams">
+      <div class="tm"><span>team 1</span><b>6</b></div><div class="tm buzz"><span>team 2</span><b>9</b></div><div class="tm"><span>team 3</span><b>5</b></div><div class="tm"><span>team 4</span><b>4</b></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="s alt" id="features">
+<div class="wrap">
+  <div class="head"><h2>what you get</h2><p>everything for a normal quiz night is free. pro adds extras for hosts who run it often or for big groups.</p></div>
+  <div class="feats">
+    <div class="feat"><h3>no app for guests</h3><p>teams scan the code on the tv and join in the browser.</p></div>
+    <div class="feat"><h3>you stay in charge</h3><p>undo a result, re-mark any answer, give half points or bonuses, and play jokers. teams argue, you decide.</p></div>
+    <div class="feat"><h3>your phone is the remote</h3><p>scan a second code and your phone shows each answer, a line to read out and a big next button.</p></div>
+    <div class="feat"><h3>print what you need</h3><p>answer sheets, table cards and a host sheet, ready for the printer.</p></div>
+    <div class="feat"><h3>write your own</h3><p>build a quiz in the app, or paste a plain text file. the guide shows the format.</p></div>
+    <div class="feat"><h3>works on a bad night</h3><p>if the wifi fails, phone rounds switch to paper and you type the scores in.</p></div>
+    <div class="feat"><h3>practice alone <span class="chip pro">pro</span></h3><p>bot teams answer and buzz, so you can test a whole quiz by yourself.</p></div>
+    <div class="feat"><h3>autopilot <span class="chip pro">pro</span></h3><p>the quiz runs itself on timers. good for a party where you want to play too.</p></div>
+    <div class="feat"><h3>party themes <span class="chip pro">pro</span></h3><p>christmas, halloween, birthday and pub night.</p></div>
+    <div class="feat"><h3>reactions <span class="chip pro">pro</span></h3><p>phones send cheers and boos that float across the tv.</p></div>
+    <div class="feat"><h3>awards and stats <span class="chip pro">pro</span></h3><p>the night ends with awards, stats and a results picture to share.</p></div>
+    <div class="feat"><h3>question bank <span class="chip pro">pro</span></h3><p>keep your questions, import a spreadsheet and share a quiz by link. add your own quiz name and logo.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="s" id="text">
+<div class="wrap split">
+  <div class="head" style="margin-bottom:0"><h2>a quiz is just text</h2><p>one line for a round, one line for each question. type it, paste it, load it from a file, or share it. the guide has the format for every round type.</p>
+    <p><a href="./guide.html#file">read the file format</a></p></div>
+  <div class="term" role="img" aria-label="an example quiz text file">
+    <div class="term-bar"><i></i><i></i><i></i><span>my-quiz.txt</span></div>
+<pre><span class="dim"># one round, then its questions</span>
+<span class="p">## </span>paper | general knowledge
+What is the capital of Australia? | Canberra
+How many legs does a spider have? | 8
+
+<span class="p">## </span>first | which came first?
+Netflix | 1997 | YouTube | 2005
+
+<span class="p">## </span>bluff | bluffage
+A group of owls is called a ____ | parliament</pre>
+  </div>
+</div>
+</section>
+
+<section class="s alt" id="pricing">
+<div class="wrap">
+  <div class="head"><h2>free and pro</h2><p>pro is invite-only during the beta. there is nothing to buy yet.</p></div>
+  <div class="plans">
+    <div class="plan"><h3>free</h3><p class="tag">the whole game</p>
+      <ul><li>every round type and every control</li><li>the lab theme</li><li>up to 4 teams</li><li>the starter packs</li></ul>
+      <div class="foot"><div class="actions"><a class="btn btn-primary" href="./host.html">host a quiz</a></div></div></div>
+    <div class="plan pro"><h3>pro <span class="chip pro">invite only</span></h3><p class="tag">for hosts who run it often</p>
+      <ul><li>party themes</li><li>every ready-made pack</li><li>up to 12 teams</li><li>autopilot, practice, awards and more</li></ul>
+      <div class="foot"><div class="actions"><a class="btn" href="./pricing.html">see all of pro</a>
+        <span data-pro="off"><button class="btn btn-ghost" type="button" data-unlock>unlock with a code</button></span>
+        <span data-pro="on" class="chip live">pro is on on this device</span></div></div></div>
+  </div>
+</div>
+</section>
+
+<section class="s" id="faq">
+<div class="wrap">
+  <div class="head"><h2>questions</h2></div>
+  <div class="faq">
+    <details><summary>what do i need?</summary><p>a laptop with an internet connection and a way to show it on a tv, such as an hdmi cable. one phone for each team, plus your own as a remote if you like. chrome or edge work best on the laptop.</p></details>
+    <details><summary>do guests have to install anything?</summary><p>no. the team captain points a phone camera at the code on the tv and opens the link. that is all.</p></details>
+    <details><summary>how many teams can play?</summary><p>up to 4 on the free plan and up to 12 on pro. a team can have as many people as it likes around one phone.</p></details>
+    <details><summary>does it cost anything?</summary><p>the whole game is free, with no account. pro adds extras and is invite-only while buzz is in beta. if you have a code, press unlock with a code on the pricing page.</p></details>
+    <details><summary>can i write my own questions?</summary><p>yes. build a quiz in the app, or paste a plain text file. the <a href="./guide.html#build">guide</a> shows how.</p></details>
+    <details><summary>what if the wifi fails?</summary><p>press phones down. phone rounds switch to paper, and you type each team's score in.</p></details>
+    <details><summary>what if i close the page by mistake?</summary><p>your night is saved in the browser as you go. open the same page on the same laptop and you carry on where you stopped.</p></details>
+    <details><summary>what if the tv does not show the quiz?</summary><p>check the tv is on the right hdmi input. if it shows a different picture from the laptop, press the windows key and P, then choose duplicate. on a mac, press cmd and F1.</p></details>
+  </div>
+</div>
+</section>
+
+<section class="s alt">
+<div class="wrap cta">
+  <h2>ready when you are</h2>
+  <p class="muted" style="margin:0">a first quiz takes about ten minutes to set up.</p>
+  <div class="actions"><a class="btn btn-primary" href="./host.html">host a quiz <span class="arrow">&rarr;</span></a><a class="btn" href="./play.html">join a quiz</a></div>
+</div>
+</section>
+
+</main>
+<!--ftr-->
+<footer class="site-footer"><div class="wrap foot-in">
+<nav class="foot-links" aria-label="footer"><a href="./host.html">host a quiz</a><a href="./play.html">join a quiz</a><a href="./guide.html">guide</a><a href="./pricing.html">pricing</a><a href="https://github.com/stester101/buzz">source</a><a class="exit" href="#top">exit <span>0</span></a></nav>
+<p class="foot-note">buzz by testerlabs. fonts: Onest, Inconsolata and Mulish, all free.</p>
+</div></footer>
+<!--/ftr-->
+
+<script>
+(function () {
+  var rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // demo tv: a clue ladder round plays in a loop
+  var clues = [].slice.call(document.querySelectorAll("#tvclues li")), ans = document.getElementById("tvans"), pts = document.getElementById("tvpts"),
+      teams = [].slice.call(document.querySelectorAll("#tvteams .tm")), pb = document.getElementById("pb"), worth = [5, 4, 3, 2, 1], t2 = teams[1].querySelector("b"), timers = [];
+  function later(f, ms) { timers.push(setTimeout(f, ms)); }
+  function reset() { clues.forEach(function (c) { c.className = ""; }); ans.classList.remove("on"); teams.forEach(function (t) { t.classList.remove("buzz"); }); t2.textContent = "9"; pts.textContent = "5 pts"; }
+  function show(n) { clues.forEach(function (c, i) { c.className = i < n - 1 ? "on old" : i === n - 1 ? "on" : ""; }); pts.textContent = worth[n - 1] + " pts"; }
+  function loop() {
+    reset(); var t = 700;
+    [1, 2, 3].forEach(function (n) { later(function () { show(n); }, t); t += 1800; });
+    later(function () { pb.classList.add("hit"); teams[1].classList.add("buzz"); }, t); t += 700;
+    later(function () { pb.classList.remove("hit"); ans.classList.add("on"); t2.textContent = "12"; }, t); t += 4200;
+    later(loop, t);
+  }
+  if (rm) { show(3); ans.classList.add("on"); t2.textContent = "12"; teams[1].classList.add("buzz"); } else loop();
+  document.addEventListener("visibilitychange", function () { if (rm) return; timers.forEach(clearTimeout); timers = []; if (!document.hidden) loop(); });
+
+  // theme preview
+  var tv2 = document.getElementById("tv2"), note = document.getElementById("themenote"), seg = document.getElementById("seg");
+  var notes = { lab: "lab is the testerlabs look, and it is free.", christmas: "christmas is pro. it brings snow, a village and a hidden elf to the tv.", halloween: "halloween is pro. dark purple and orange, for a spooky tv.", birthday: "birthday is pro. deep blue and gold, for a party.", pub: "pub night is pro. warm brown and amber, like a back room." };
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    [].forEach.call(seg.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    tv2.setAttribute("data-t", b.dataset.t); note.textContent = notes[b.dataset.t];
+  });
+
+  // ready-made packs, read from quizzes/index.json
+  var box = document.getElementById("packlist");
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  fetch("./quizzes/index.json").then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (list) {
+    box.innerHTML = list.map(function (q) {
+      var id = q.id || String(q.file).replace(/\.txt$/, "");
+      return '<a class="feat pack" href="./host.html?quiz=' + encodeURIComponent(id) + '"><h3>' + esc(q.title) + ' <span class="chip ' + (q.pro ? "pro" : "free") + '">' + (q.pro ? "pro" : "free") + '</span></h3><p>' + esc(q.about || "") + '</p><p class="meta">' + q.rounds + ' rounds &middot; about ' + q.minutes + ' min</p></a>';
+    }).join("");
+  }).catch(function () { box.innerHTML = '<p class="muted">packs did not load. open the <a href="./host.html">host page</a> to see them.</p>'; });
+})();
+</script>
 </body>
 </html>

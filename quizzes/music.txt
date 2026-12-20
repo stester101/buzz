@@ -1,0 +1,61 @@
+# Music night: eight rounds of songs, albums, bands and bluffs. about 55 minutes.
+# the tune rounds need you to play the songs yourself: start at the chorus. the notes say where.
+# load it in the quiz builder: load a quiz file, or pick it from ready-made quizzes.
+
+## tune | guess that tune: rock and pop classics
+Bohemian Rhapsody – Queen | start at the slow piano part
+Billie Jean – Michael Jackson | start at the bass line
+Dancing Queen – ABBA | start at the chorus
+Livin' on a Prayer – Bon Jovi | start at the chorus
+Hotel California – Eagles | start at the first guitar notes
+Sweet Child o' Mine – Guns N' Roses | start at the guitar riff
+
+## tune | guess that tune: this century
+Rolling in the Deep – Adele | start at the chorus
+Uptown Funk – Mark Ronson ft. Bruno Mars | start at the chorus
+Shape of You – Ed Sheeran | start at the chorus
+Happy – Pharrell Williams | start at the chorus
+Blinding Lights – The Weeknd | start at the first line
+Viva la Vida – Coldplay | start at the strings
+
+## first | which came first?
+Michael Jackson's Thriller | 1982 | Amy Winehouse's Back to Black | 2006
+the first iPod | 2001 | Spotify launches | 2008
+the Beatles' Sgt. Pepper | 1967 | Pink Floyd's The Dark Side of the Moon | 1973
+Nirvana's Nevermind | 1991 | Oasis's Definitely Maybe | 1994
+Queen's Bohemian Rhapsody single | 1975 | ABBA's Dancing Queen single | 1976
+
+## unique | be unique
+Name a famous guitarist | Jimi Hendrix ; Eric Clapton ; Slash
+Name a Beatles song | Yesterday ; Help ; Hey Jude
+Name a musical instrument | piano ; guitar ; kazoo
+Name a singer who goes by one name | Adele ; Madonna ; Cher
+Name a famous band | Queen ; Oasis ; Coldplay
+
+## bluff | bluffage
+The saxophone was invented by a Belgian called Adolphe ____ | Sax | Brass ; Reed ; Horn
+Freddie Mercury was born on the island of ____ | Zanzibar | Malta ; Cyprus ; Mauritius
+The first single by the Spice Girls was ____ | Wannabe | Mama ; Viva Forever ; Stop
+Mozart was born in the city of ____ | Salzburg | Vienna ; Prague ; Munich
+Elton John was born Reginald Kenneth ____ | Dwight | Dawson ; Davies ; Dalton
+
+## clue | clue ladder
+The Beatles | We played at the Cavern Club in the early 1960s | We came from Liverpool | Our line-up was John, Paul, George and Ringo | Our albums include Abbey Road and Revolver | We split up in 1970 | wrong: The Rolling Stones ; Oasis
+Michael Jackson | I was born in Gary, Indiana in 1958 | I started out singing with my brothers | My 1982 album is one of the best-selling of all time | I was called the King of Pop | I did the moonwalk | wrong: Prince ; Stevie Wonder
+Adele | I was born in Tottenham, London in 1988 | My first album is called 19 | I name my albums after my age | I sang the James Bond theme Skyfall | I sang Hello and Someone Like You | wrong: Amy Winehouse ; Dua Lipa
+Elvis Presley | I was born in Tupelo, Mississippi in 1935 | I made my first records in Memphis | My nickname is the King | My home was called Graceland | I sang Hound Dog and Jailhouse Rock | wrong: Johnny Cash ; Buddy Holly
+Taylor Swift | I was born in Pennsylvania in 1989 | I started out in country music | One of my albums is named after the year I was born | My fans are called Swifties | I sang Shake It Off and Love Story | wrong: Katy Perry ; Selena Gomez
+
+## closest | closest wins
+In what year did Elvis Presley die? | 1977 | year
+How many black keys are on a standard piano? | 36 | keys
+In what year did John Lennon die? | 1980 | year
+How many strings does a standard bass guitar have? | 4 | strings
+How many members were in the original Spice Girls line-up? | 5 | members
+
+## map | pin the map
+Liverpool | uk | 53.4084, -2.9916
+Vienna | europe | 48.2082, 16.3738
+Memphis | world | 35.1495, -90.0490
+Nashville | world | 36.1627, -86.7816
+Kingston, Jamaica | world | 17.9714, -76.7920

@@ -46,7 +46,7 @@ const rounds = () => Q().rounds;
 function pickerHTML(have) {
   return '<div class="panel"><div class="ph"><h2>' + (have ? 'add a round' : 'start your quiz: add the first round') + '</h2><span class="grow"></span>' + (have ? '<button class="btn sm" data-b="pickclose">cancel</button>' : '') + '</div>' +
     '<p class="sub">Choose what kind of round it is. You type the questions in next. A quiz usually has 5 to 10 rounds.</p><div class="bpickgrid">' +
-    Object.entries(TYPES).filter(([k]) => k !== "elf" || (typeof S !== "undefined" && S.theme !== "plain")).map(([k, t]) => '<button class="bpcard" data-b="add" data-t="' + k + '"><b>' + e5(t.title) + '</b><small>' + e5(t.how) + '</small><span>' + e5(DESC[k] || "") + '</span>' + (EXQ[k] ? '<em>e.g. ' + e5(exText(k)) + '</em>' : '') + '</button>').join("") + '</div></div>';
+    Object.entries(TYPES).filter(([k]) => k !== "elf" || (window.xmas && xmas())).map(([k, t]) => '<button class="bpcard" data-b="add" data-t="' + k + '"><b>' + e5(t.title) + '</b><small>' + e5(t.how) + '</small><span>' + e5(DESC[k] || "") + '</span>' + (EXQ[k] ? '<em>e.g. ' + e5(exText(k)) + '</em>' : '') + '</button>').join("") + '</div></div>';
 }
 function html() {
   const q = Q(), rs = rounds(); if (sel >= rs.length) sel = Math.max(0, rs.length - 1);
@@ -58,7 +58,7 @@ function html() {
     '<details class="bpaste"><summary>load or save the whole quiz</summary><p class="sub">one text file for every round: a line like <code>## map | pin the map</code> starts a round, then one question per line in the usual format for that round. <a href="./guide.html#types" target="_blank" rel="noopener">format guide</a> · <a href="./quizzes/starter.txt" download>starter quiz file</a></p>' +
     '<div class="row"><label class="btn sm">load a quiz file<input type="file" id="bqfile" accept=".txt,.md" hidden></label><button class="btn sm" data-b="qsave">save this quiz to a file</button></div>' +
     '<label class="switch"><input type="checkbox" id="bqrep" checked><i></i>replace the rounds here (off = add to the end)</label>' +
-    '<p class="sub" id="bqmsg">' + (Q().roundsBackup ? 'the rounds from before the last load are kept. <button class="linkbtn" data-b="qundo">put them back</button>' : '') + '</p></details></div></div>';
+    '<p class="sub" id="bqmsg">' + (Q().roundsBackup ? 'the rounds from before the last load are kept. <button class="linkbtn" data-b="qundo">put them back</button>' : '') + '</p></details></div>' + (window.Bank ? Bank.html() : '') + '</div>';
   h += '<div class="bmain">' + (picking || !rs.length ? pickerHTML(rs.length) : editor(rs[sel], sel)) + '</div></section>';
   return h;
 }
@@ -261,15 +261,27 @@ function loadQuiz(txt, replace) {
   rerender();
   const m = document.getElementById("bqmsg"); if (m) m.textContent = out.length ? "loaded " + out.length + " rounds, " + out.reduce((s, r) => s + r.items.length, 0) + " questions" + (bad.length ? ". skipped line " + bad.slice(0, 12).join(", ") + " (check the format)" : "") + "." : "no rounds found. each round starts with a line like: ## paper | general knowledge";
 }
-window.Builder = { html, bind() {}, loadQuiz, quizText };
+// add one question (from the bank) to the selected round, or to a new round of its kind. returns an undo.
+function addItem(type, item, title) {
+  const rs = rounds(); let r = rs[sel], made = false;
+  if (!TYPES[type] || type === "elf") return null;
+  if (!r || r.type !== type) { r = { type, title: title || TYPES[type].title, dur: TYPES[type].dur, items: [] }; rs.push(r); sel = rs.length - 1; made = true; picking = false; }
+  const T = TYPES[type], was = r.items.slice();
+  if (r.items.length === 1 && T.fields.every(f => { const v = r.items[0][f.k]; return f.kind === "select" || !v || (Array.isArray(v) && !v.some(Boolean)); })) r.items = [];
+  r.items.push(item); const at = sel; rerender();
+  return { title: r.title, undo() { const x = rounds()[at]; if (!x) return; if (made) { rounds().splice(at, 1); sel = Math.max(0, Math.min(sel, rounds().length - 1)); } else x.items = was; rerender(); } };
+}
+window.Builder = { html, bind() {}, loadQuiz, quizText, addItem };
 // one-tap ready-made quiz: host.html?quiz=<name> loads quizzes/<name>.txt (a show already running is never replaced)
 (function readyMade() {
   const u = new URLSearchParams(location.search), name = u.get("quiz"), demo = u.has("demo"); if (!name || !/^[a-z0-9-]+$/.test(name) || view !== "host") return;
   history.replaceState(null, "", location.pathname + location.hash);
   if (!demo && S.example) clearExamples(); // leaving the demo: pretend guests, bots and the practice show go
   const q = Q(); if (q.started && q.stage !== "done") { note("A quiz is already running on this laptop, so the new one wasn't loaded. To swap, open <b>run show</b> and reset the show first."); return; }
-  fetch("./quizzes/" + name + ".txt").then(r => r.ok ? r.text() : Promise.reject()).then(t => {
-    if (name === "christmas") S.theme = "christmas"; else if (!S.theme || S.theme === "christmas") S.theme = "plain";
+  const proPack = () => fetch("./quizzes/index.json").then(r => r.ok ? r.json() : []).then(l => { const p = (l || []).find(x => x.id === name); return !!(p && p.pro); }).catch(() => false);
+  proPack().then(isPro => { if (isPro && window.Pro && !Pro.has("packs")) { note("That ready-made quiz is part of pro. The starter and quick quizzes are free."); Pro.sheet("packs"); return null; } return fetch("./quizzes/" + name + ".txt").then(r => r.ok ? r.text() : Promise.reject()); }).then(t => {
+    if (t == null) return;
+    if (name === "christmas" && window.Pro && Pro.has("themes")) S.theme = "christmas"; else if (!S.theme || S.theme === "plain" || S.theme === "christmas") S.theme = "lab";
     loadQuiz(t, true);
     if (demo) { if (!S.example) clearExamples(); quickTeams(teamNames().slice(0, 4)); S.example = true; S.bots = true; }
     save(); if (window.applyTheme) applyTheme();

@@ -24,7 +24,7 @@ export const H = path => ref(db, "hosts/" + (auth.currentUser ? auth.currentUser
 export const R = (code, path) => ref(db, "rooms/" + code + (path ? "/" + path : ""));
 export function onConnected(fn) { return onValue(ref(db, ".info/connected"), s => fn(!!s.val())); }
 export { set, update, onValue, onDisconnect, serverTimestamp, remove, get };
-export const TEAM_COLS = ["#D4FF52", "#F0787D", "#8FD3FF", "#F5C451", "#C59BFF", "#7DE0B5", "#FF9F6B", "#F3F3F1", "#9FB4FF", "#FFC6E0"];
+export const TEAM_COLS = ["#D4FF52", "#F0787D", "#8FD3FF", "#F5C451", "#C59BFF", "#7DE0B5", "#FF9F6B", "#F3F3F1", "#9FB4FF", "#FFC6E0", "#B5E3F5", "#E8E38A"]; // 12: pro allows 12 teams
 export const MAPS = {
   uk: { label: "UK", box: [[-8.7, 49.8], [1.9, 60.9]] },
   europe: { label: "Europe", box: [[-25, 34], [45, 71]] },

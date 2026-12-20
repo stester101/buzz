@@ -4,6 +4,7 @@
 import { ready, R, set, update, onValue, serverTimestamp, remove, onConnected, get, TEAM_COLS, MAPS } from "./quiz-link.js";
 
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ";
+const reactSeen = {};
 let code = null, linked = false, online = false, err = "", snap = { buzz: {}, answers: {}, presence: {} }, teamSig = "";
 
 function live() {
@@ -57,6 +58,22 @@ async function start() {
       remove(R(code, "rename")).catch(() => {});
       if (ch) { save(); if (window.renderHost) renderHost(); }
     });
+    // reactions from phones (pro): kept as the last 20 {k,w,t}, dropped after 8 seconds
+    let first = true;
+    onValue(R(code, "react"), s => {
+      const v = s.val() || {}, ids = Object.keys(v);
+      if (first) { first = false; ids.forEach(id => { reactSeen[id] = -1; }); return; }
+      let ch = false;
+      ids.forEach(id => {
+        if (reactSeen[id] != null) return; reactSeen[id] = Date.now();
+        const x = v[id]; if (!x || typeof x.k !== "number" || !/^(cheer|boo|wow|lol|clap)$/.test(x.w || "")) return;
+        if (!(window.Pro && Pro.has("reactions"))) return;
+        const L = live(); L.react = (L.react || []).concat([{ k: x.k, w: x.w, t: typeof x.t === "number" ? x.t : Date.now(), id }]).slice(-20); ch = true;
+      });
+      if (ch) commit();
+    });
+    // each team's avatar (a glyph id picked on its phone)
+    onValue(R(code, "avatar"), s => { const v = s.val() || {}, o = {}; Object.keys(v).forEach(k => { if (v[k] != null) o[k] = v[k]; }); live().avatar = o; commit(); });
     // make sure the room's prompt matches what the host thinks is open (e.g. after a reload)
     if (!(S.quiz && S.quiz.started) && live().prompt && live().prompt.kind !== "idle") live().prompt = { id: Date.now(), kind: "idle", open: false, locked: [] };
     await set(R(code, "prompt"), live().prompt);
@@ -80,6 +97,22 @@ function pushTeams(force) {
 let titleSig = null;
 function pushTitle() { if (!code) return; const t = window.quizTitle ? quizTitle() : "quiz night"; if (t === titleSig) return; titleSig = t; set(R(code, "title"), t).catch(() => { titleSig = null; }); }
 setInterval(pushTitle, 3000);
+// the show's theme and the host's own brand (name + small logo), so phones and the tv look the same
+let themeSig = null, brandSig = null;
+function pushTheme() { if (!code) return; const t = (window.BuzzTheme && BuzzTheme.current()) || "lab", rx = !!(window.Pro && Pro.has("reactions")), sig = t + ":" + rx; if (sig === themeSig) return; themeSig = sig; set(R(code, "theme"), t).catch(() => { themeSig = null; }); set(R(code, "opts/reactions"), rx).catch(() => {}); } // phones show the reaction bar only when the host has pro
+async function pushBrand() {
+  if (!code) return;
+  const b = S.brand, on = !!(b && (b.name || b.logo) && window.Pro && Pro.has("brand")), sig = on ? JSON.stringify(b) : "";
+  if (sig === brandSig) return; brandSig = sig;
+  try {
+    let logo = on && b.logo ? b.logo : "";
+    if (logo && !/^https:/.test(logo) && window.Studio) { logo = await Studio.logoThumb(logo); if (!logo) { brandSig = null; return; } }
+    await set(R(code, "brand"), on ? { name: b.name || "", logo: /^(https:|data:image)/.test(logo) ? logo : "" } : null);
+  } catch (e) { brandSig = null; }
+}
+setInterval(() => { pushTheme(); pushBrand(); const L = live(), n = (L.react || []).length; if (n) { const keep = (L.react || []).filter(x => reactSeen[x.id] > 0 && Date.now() - reactSeen[x.id] < 8000); if (keep.length !== n) { L.react = keep; commit(); } } Object.keys(reactSeen).forEach(id => { if (reactSeen[id] > 0 && Date.now() - reactSeen[id] > 60000 && code) { delete reactSeen[id]; remove(R(code, "react/" + id)).catch(() => {}); } }); }, 1000);
+window.addEventListener("buzz-theme", () => pushTheme());
+window.addEventListener("buzz-pro", () => { brandSig = null; });
 const baseSave = window.save;
 window.save = function () {
   if (code && !S.room) S.room = code; // a restart or new night keeps the same room, so phones stay connected

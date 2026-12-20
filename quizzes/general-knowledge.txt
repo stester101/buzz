@@ -1,0 +1,52 @@
+# General knowledge night: seven rounds for any group and any time of year. about 50 minutes.
+# load it in the quiz builder: load a quiz file, or pick it from ready-made quizzes.
+
+## paper | general knowledge
+What is the largest planet in our solar system? | Jupiter
+How many sides does a hexagon have? | 6
+Which element has the chemical symbol Fe? | Iron
+What is the capital city of Japan? | Tokyo
+Who wrote the play Romeo and Juliet? | William Shakespeare
+What is the longest river in Africa? | The Nile | accept Nile
+
+## first | which came first?
+the Gutenberg Bible | 1455 | Columbus reaches the Americas | 1492
+the Statue of Liberty is dedicated | 1886 | the Eiffel Tower opens | 1889
+Bell's telephone patent | 1876 | the first Tour de France | 1903
+the first modern Olympic Games | 1896 | the first FIFA World Cup | 1930
+the Berlin Wall falls | 1989 | the first website goes online | 1991
+
+## map | pin the map
+Edinburgh | uk | 55.9533, -3.1883
+Madrid | europe | 40.4168, -3.7038
+Athens | europe | 37.9838, 23.7275
+Sydney | world | -33.8688, 151.2093
+Nairobi | world | -1.2921, 36.8219
+
+## unique | be unique
+Name a country in Africa | Kenya ; Egypt ; Nigeria
+Name something red | a tomato ; a post box ; blood
+Name something you find in a kitchen drawer | a spoon ; a knife ; string
+Name a famous bridge | Tower Bridge ; Golden Gate ; Brooklyn Bridge
+Name a famous painting | Mona Lisa ; The Scream ; Starry Night
+
+## bluff | bluffage
+A group of crows is called a ____ | murder | flock ; chatter ; parliament
+Octopuses have ____ hearts | three | two ; four ; five
+Botanically, a banana is a type of ____ | berry | nut ; herb ; drupe
+The only letter that appears in no US state name is ____ | q | z ; x ; j
+A day on Venus is longer than a Venus ____ | year | month ; week ; season
+
+## clue | clue ladder
+Leonardo da Vinci | I was born in 1452 in a town in Tuscany | I drew a man inside a circle and a square | I painted The Last Supper | I sketched flying machines | I painted the Mona Lisa | wrong: Michelangelo ; Raphael
+Albert Einstein | I was born in Ulm, Germany in 1879 | I worked in a Swiss patent office | I won the Nobel Prize in Physics | I came up with the theory of relativity | My best-known equation is E = mc squared | wrong: Isaac Newton ; Stephen Hawking
+The Great Wall of China | I took more than 2,000 years to build | I stretch across northern China | Parts of me were built to keep out invaders | You can walk along me near Beijing | I am one of the new seven wonders of the world | wrong: Hadrian's Wall ; the Berlin Wall
+The Moon | I am about 384,000 kilometres away | I take about 27 days to go round the Earth | Twelve people have walked on me | I pull on the oceans to make the tides | I am Earth's only natural satellite | wrong: Mars ; the Sun
+The Titanic | I was built in Belfast | I set sail from Southampton in April 1912 | I was called unsinkable | I hit an iceberg in the North Atlantic | A 1997 film tells my story | wrong: the Lusitania ; the Mary Rose
+
+## closest | closest wins
+How tall is Mount Everest, in metres? | 8849 | metres
+How many member states are in the United Nations? | 193 | countries
+How many time zones does Russia have? | 11 | time zones
+In what year did the Second World War end? | 1945 | year
+How many keys are on a standard piano? | 88 | keys

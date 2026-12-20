@@ -44,26 +44,28 @@ function checks() {
     ["rounds ready", q.rounds.length && !issues.length, q.rounds.length + " rounds · about " + Math.round(mins) + " min" + (issues.length ? " · " + issues.length + " to fix" : "")],
     ["fresh show", !q.started || q.stage === "intro" && !Object.keys(q.results || {}).length, !q.started ? "no scores yet" : "scores and answers from a rehearsal are still saved: press \"reset the show\" on the run the show tab"],
     ["rehearsal bots off", !S.bots, S.bots ? "bots are on and will answer for any team whose phone drops: turn them off below" : "off"],
-    ["spot the elf", !elfR || (q.elf.on && S.theme !== "plain"), elfR && S.theme === "plain" ? "the plain look has no elf: delete the spot the elf round in the quiz builder" : elfR ? (q.elf.on ? "on: " + q.elf.target + " appearances planned, " + q.elf.shown + " so far" : "the elf round exists but the elf is switched off (quiz builder)") : "no elf round (optional)"],
+    ["spot the elf", !elfR || (q.elf.on && window.xmas && xmas()), elfR && !(window.xmas && xmas()) ? "only the christmas theme has the elf: pick it in your quiz, or delete the spot the elf round in the quiz builder" : elfR ? (q.elf.on ? "on: " + q.elf.target + " appearances planned, " + q.elf.shown + " so far" : "the elf round exists but the elf is switched off (quiz builder)") : "no elf round (optional)"],
   ].map(([name, ok, note]) => ({ name, ok: !!ok, note }))
     .concat({ list: issues });
 }
 function render() {
   const el = document.getElementById("preflight"); if (!el) return;
-  if (document.activeElement && document.activeElement.id === "qtitle") return; // don't redraw under the cursor while the name is typed
+  if (document.activeElement && /^(qtitle|brandName)$/.test(document.activeElement.id)) return; // don't redraw under the cursor while the name is typed
   const c = checks(), issues = c.pop().list, done = c.filter(x => x.ok).length, man = S.manual || {};
   const L = window.Library, info = L && L.info && L.info();
-  const th = S.theme === "plain" ? "plain" : "christmas";
+  const th = window.themeOf ? themeOf() : "lab";
   el.innerHTML = '<div class="ph"><h2>your quiz</h2></div>' +
-    '<div class="row" style="flex-wrap:wrap;gap:10px;align-items:end"><label class="bf" style="flex:1;min-width:200px"><span>quiz name (on the tv, phones and printouts)</span><input id="qtitle" maxlength="40" placeholder="' + e6(th === "plain" ? "quiz night" : "christmas quiz") + '" value="' + e6(S.title || "") + '"></label>' +
-    '<div class="seg" role="group" aria-label="look"><button class="btn sm' + (th === "christmas" ? ' main' : '') + '" data-s="theme" data-v="christmas">christmas look</button><button class="btn sm' + (th === "plain" ? ' main' : '') + '" data-s="theme" data-v="plain">plain look</button></div></div>' +
-    '<p class="sub">' + (th === "christmas" ? 'snowy village on the tv, festive team names, and the spot the elf round is available.' : 'a clean tv with no snow, everyday team names, no elf round.') + '</p>' +
+    '<div class="row" style="flex-wrap:wrap;gap:10px;align-items:end"><label class="bf" style="flex:1;min-width:200px"><span>quiz name (on the tv, phones and printouts)</span><input id="qtitle" maxlength="40" placeholder="' + e6(window.xmas && xmas() ? "christmas quiz" : "quiz night") + '" value="' + e6(S.title || "") + '"></label>' +
+    '<div class="planline"><span class="chip">' + (window.Pro && Pro.on() ? "pro" : "free") + ' plan</span><span class="sub">' + (window.teamCap ? teamCap() : 4) + ' teams' + (window.Pro && !Pro.on() ? ' &middot; <button class="linkbtn" data-plan="teams">pro: 12</button>' : '') + '</span></div></div>' +
+    '<div class="ph" style="margin-top:12px"><h2>theme</h2><span class="sub">tv, phones and this page follow it</span></div>' + (window.Studio ? Studio.themePickerHTML() : '') +
+    '<p class="sub">' + (th === "christmas" ? 'snowy village on the tv, festive team names, and the spot the elf round is available.' : 'a clean tv with no snow, everyday team names, no elf round. party themes (christmas, halloween, birthday, pub night) are part of pro.') + '</p>' +
+    (window.Studio ? Studio.brandHTML() : '') +
     '<div class="ph" style="margin-top:12px"><h2>pre-flight</h2><span class="chip">' + done + ' of ' + c.length + ' ready</span></div>' +
     '<ul class="checks">' + c.map(x => '<li class="' + (x.ok ? 'ok' : '') + '"><i></i><b>' + x.name + '</b><span>' + x.note + '</span></li>').join("") +
     [((S.quiz || {}).rounds || []).some(r => r.type === "tune") ? ["spotify", "spotify ready on the speaker for guess that tune"] : null, ((S.quiz || {}).rounds || []).some(r => r.type === "paper") ? ["pens", "pens and answer sheets on every table"] : null, ["charge", "laptop plugged in, captains' phones charged"], ["hotspot", "phone hotspot ready in case the wifi drops"]].filter(Boolean)
       .map(([k, t]) => '<li class="' + (man[k] ? 'ok' : '') + '"><label><input type="checkbox" data-man="' + k + '"' + (man[k] ? ' checked' : '') + '> ' + t + '</label></li>').join("") + '</ul>' +
     (issues.length ? '<details class="issues"><summary>' + issues.length + ' things to fix in the rounds</summary><ul>' + issues.slice(0, 30).map(i => '<li>' + e6(i) + '</li>').join("") + '</ul></details>' : '') +
-    '<div class="row"><button class="btn sm" data-s="ping">test the wifi</button>' +
+    '<div class="row"><button class="btn sm" data-s="ping">test the wifi</button><button class="btn sm" data-solo="1">practice solo</button>' +
     '<button class="btn sm" data-s="bots">' + (S.bots ? 'rehearsal bots: on' : 'rehearsal bots: off') + '</button></div>' +
     '<p class="sub">rehearsal bots answer and buzz for any team without a phone connected, so you can run the whole show on your own. turn them off before guests arrive.</p>' +
     '<div class="ph" style="margin-top:12px"><h2>print</h2></div><div class="row"><button class="btn sm" data-s="sheets">answer sheets for paper rounds</button><button class="btn sm" data-s="cards">table cards with the join qr</button><button class="btn sm" data-s="hostsheet">host sheet: every question and answer</button></div>' +
@@ -80,7 +82,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-s]"); if (!b || view !== "host") return; const a = b.dataset.s;
   if (a === "sound" && ch) ch.postMessage({ type: "tv-sound", name: "fanfare" });
   else if (a === "ping") wifiTest();
-  else if (a === "theme") { S.theme = b.dataset.v; { const q = Q(); q.elf.on = S.theme !== "plain" && q.rounds.some(r => r.type === "elf"); } save(); if (window.applyTheme) applyTheme(); render(); }
+  else if (a === "theme") { window.Studio && Studio.setTheme(b.dataset.v); render(); }
   else if (a === "hostsheet") hostSheet();
   else if (a === "bots") { S.bots = !S.bots; save(); render(); }
   else if (a === "signin") window.Library && Library.signIn();

@@ -1,0 +1,14 @@
+[
+  { "id": "quick", "file": "quick.txt", "title": "quick quiz", "about": "five short rounds for a lunch break or a first try", "theme": "lab", "rounds": 5, "minutes": 20, "pro": false },
+  { "id": "starter", "file": "starter.txt", "title": "starter: one of every round", "about": "three questions in every round type, to learn the game and then change", "theme": "lab", "rounds": 9, "minutes": 35, "pro": false },
+  { "id": "general-knowledge", "file": "general-knowledge.txt", "title": "general knowledge night", "about": "science, history, places and a bluff round for any group", "theme": "lab", "rounds": 7, "minutes": 45, "pro": true },
+  { "id": "music", "file": "music.txt", "title": "music night", "about": "two guess-that-tune rounds, albums, bands and bluffs", "theme": "lab", "rounds": 8, "minutes": 50, "pro": true },
+  { "id": "film-and-tv", "file": "film-and-tv.txt", "title": "film and tv night", "about": "films, shows, famous themes and clue ladders", "theme": "lab", "rounds": 7, "minutes": 45, "pro": true },
+  { "id": "sport", "file": "sport.txt", "title": "sport night", "about": "for fans and non-fans: records, rules, venues and firsts", "theme": "lab", "rounds": 7, "minutes": 45, "pro": true },
+  { "id": "geography", "file": "geography.txt", "title": "geography night", "about": "two map rounds, countries, rivers and a pixel reveal of landmarks", "theme": "lab", "rounds": 8, "minutes": 50, "pro": true },
+  { "id": "90s-and-00s", "file": "90s-and-00s.txt", "title": "90s and 00s night", "about": "hits, toys, films and gadgets from 1990 to 2009", "theme": "lab", "rounds": 8, "minutes": 50, "pro": true },
+  { "id": "halloween", "file": "halloween.txt", "title": "halloween night", "about": "monsters, spooky songs, horror films and creepy facts", "theme": "halloween", "rounds": 8, "minutes": 50, "pro": true },
+  { "id": "birthday-party", "file": "birthday-party.txt", "title": "birthday party night", "about": "light rounds and party songs for a mixed crowd", "theme": "birthday", "rounds": 7, "minutes": 45, "pro": true },
+  { "id": "christmas", "file": "christmas.txt", "title": "christmas quiz", "about": "festive questions, maps, music, a bluff round and a hidden elf", "theme": "christmas", "rounds": 10, "minutes": 55, "pro": true },
+  { "id": "pub-quiz", "file": "pub-quiz.txt", "title": "pub quiz", "about": "general knowledge, famous places, maps and guess the year", "theme": "pub", "rounds": 9, "minutes": 55, "pro": true }
+]

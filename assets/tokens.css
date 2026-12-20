@@ -1,0 +1,84 @@
+/* buzz by testerlabs: design tokens (from the testerlabs design system, tokens.json v2, 20 Dec 2026) and themes.
+   load this first on every page: <link rel="stylesheet" href="./assets/tokens.css"> then <script src="./assets/theme.js"></script>.
+   every page has a "lab" theme (testerlabs, the default) and optional party themes set on <html data-theme="...">.
+   the old page variables (--ink-deep, --lime, --display ...) are mapped here too, so older css keeps working. */
+@font-face { font-family: Onest; src: url(./fonts/onest.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Inconsolata; src: url(./fonts/inconsolata.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: Mulish; src: url(./fonts/mulish.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+:root {
+  --font-logo: Onest, system-ui, sans-serif; --font-mono: Inconsolata, ui-monospace, Menlo, monospace; --font-body: Mulish, system-ui, sans-serif;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 22px; --r-pill: 999px; --max: 1120px; --header: 68px;
+  --out: cubic-bezier(.2,.8,.2,1); --smooth: cubic-bezier(.65,0,.35,1); --spring: cubic-bezier(.3,1.3,.5,1);
+  --dur-quick: .25s; --dur-base: .3s; --dur-spring: .45s; --dur-slow: .6s; --dur-blink: 1.06s; --stagger: 60ms;
+  --terminal: #0B0D10; --terminal-ink: #D7DAE0; --terminal-dim: #8A909B; --terminal-prompt: #71AB97; --terminal-line: #1E2229; --terminal-dot: #2A2E36;
+  --success: #22C55E; --warning: #F0A91A; --error: #EF4444;
+}
+
+/* ---------- lab (testerlabs), light: landing, guide, print. the default for documents ---------- */
+html[data-theme="lab"][data-mode="light"] {
+  color-scheme: light;
+  --surface: #F8F6F1; --surface-raised: #FFFFFF; --ink: #14161B; --ink-muted: #5E626B; --line: #E2DED5;
+  --brand: #127352; --brand-strong: #0E5A40; --brand-soft: #DCEBE4; --on-brand: #F8F6F1; --focus: #127352;
+  --glow: rgba(18,115,82,.28); --spot: rgba(18,115,82,.07); --grid: rgba(20,22,27,.07); --sel: rgba(18,115,82,.24); --sb: rgba(18,115,82,.38);
+  --shadow-1: 0 1px 2px rgba(20,22,27,.05), 0 1px 1px rgba(20,22,27,.03);
+  --shadow-2: 0 1px 2px rgba(20,22,27,.04), 0 8px 24px -10px rgba(20,22,27,.14);
+  --shadow-3: 0 2px 4px rgba(20,22,27,.04), 0 30px 70px -24px rgba(20,22,27,.30);
+}
+/* ---------- lab, dark: host, tv, phones and remote (rooms are dim at a quiz night) ---------- */
+html[data-theme="lab"], html[data-theme="lab"][data-mode="dark"] {
+  color-scheme: dark;
+  --surface: #0F1115; --surface-raised: #171A20; --ink: #EEEBE4; --ink-muted: #9AA0AB; --line: #262A32;
+  --brand: #71AB97; --brand-strong: #93C4B1; --brand-soft: #16302A; --on-brand: #0F1115; --focus: #71AB97;
+  --glow: rgba(113,171,151,.22); --spot: rgba(113,171,151,.08); --grid: rgba(238,235,228,.06); --sel: rgba(113,171,151,.34); --sb: rgba(113,171,151,.42);
+  --shadow-1: none; --shadow-2: 0 8px 24px -12px rgba(0,0,0,.6); --shadow-3: 0 30px 70px -24px rgba(0,0,0,.75);
+  --accent-2: #E8B04B; /* second highlight for scores and medals only */
+}
+/* legacy names used by the older page css, mapped onto the lab tokens */
+html[data-theme="lab"] {
+  --ink-deep: var(--surface); --panel: var(--surface-raised); --paper: var(--ink); --stone: color-mix(in srgb, var(--ink) 78%, var(--surface));
+  --muted: var(--ink-muted); --lime: var(--brand); --on-lime: var(--on-brand); --coral: #E07A5F; --leaf: var(--brand);
+  --glass: color-mix(in srgb, var(--ink) 6%, transparent);
+  --display: var(--font-mono); --body: var(--font-body); --mono: var(--font-mono);
+}
+
+/* ---------- party themes (pro). each sets the same names; the tv adds its own scenery per theme ---------- */
+html[data-theme="christmas"] {
+  color-scheme: dark;
+  --surface: #232825; --surface-raised: #3A403B; --ink: #F3F3F1; --ink-muted: #A9ABA4; --line: rgba(243,243,241,.14);
+  --brand: #D4FF52; --brand-strong: #E2FF8A; --brand-soft: #2F3A22; --on-brand: #2B2F2B; --focus: #D4FF52; --accent-2: #F0787D;
+  --glow: rgba(212,255,82,.22); --spot: rgba(212,255,82,.07); --grid: rgba(243,243,241,.06);
+  --shadow-1: none; --shadow-2: 0 8px 24px -12px rgba(0,0,0,.6); --shadow-3: 0 30px 70px -24px rgba(0,0,0,.75);
+  --ink-deep: #232825; --panel: #3A403B; --paper: #F3F3F1; --stone: #CCCCC7; --muted: #A9ABA4; --lime: #D4FF52; --on-lime: #2B2F2B; --coral: #F0787D; --leaf: #7FB069;
+  --glass: rgba(243,243,241,.06); --display: var(--font-mono); --body: var(--font-body); --mono: var(--font-mono);
+}
+html[data-theme="halloween"] {
+  color-scheme: dark;
+  --surface: #120E14; --surface-raised: #1F1823; --ink: #F2EAE0; --ink-muted: #A99BA8; --line: #33283A;
+  --brand: #FF8A2A; --brand-strong: #FFA65C; --brand-soft: #3A2214; --on-brand: #120E14; --focus: #FF8A2A; --accent-2: #9BD45B;
+  --glow: rgba(255,138,42,.24); --spot: rgba(255,138,42,.07); --grid: rgba(242,234,224,.05);
+  --shadow-1: none; --shadow-2: 0 8px 24px -12px rgba(0,0,0,.7); --shadow-3: 0 30px 70px -24px rgba(0,0,0,.8);
+  --ink-deep: var(--surface); --panel: var(--surface-raised); --paper: var(--ink); --stone: #D4C8C0; --muted: var(--ink-muted); --lime: var(--brand); --on-lime: var(--on-brand); --coral: #E8556D; --leaf: #9BD45B;
+  --glass: rgba(242,234,224,.06); --display: var(--font-mono); --body: var(--font-body); --mono: var(--font-mono);
+}
+html[data-theme="birthday"] {
+  color-scheme: dark;
+  --surface: #101626; --surface-raised: #1A2238; --ink: #F4F1EA; --ink-muted: #A3AABD; --line: #2A3350;
+  --brand: #FFC94A; --brand-strong: #FFD978; --brand-soft: #3A3218; --on-brand: #101626; --focus: #FFC94A; --accent-2: #5CC8E0;
+  --glow: rgba(255,201,74,.24); --spot: rgba(255,201,74,.07); --grid: rgba(244,241,234,.05);
+  --shadow-1: none; --shadow-2: 0 8px 24px -12px rgba(0,0,0,.6); --shadow-3: 0 30px 70px -24px rgba(0,0,0,.75);
+  --ink-deep: var(--surface); --panel: var(--surface-raised); --paper: var(--ink); --stone: #D3D6E0; --muted: var(--ink-muted); --lime: var(--brand); --on-lime: var(--on-brand); --coral: #F07A8C; --leaf: #5CC8E0;
+  --glass: rgba(244,241,234,.06); --display: var(--font-mono); --body: var(--font-body); --mono: var(--font-mono);
+}
+html[data-theme="pub"] {
+  color-scheme: dark;
+  --surface: #14110D; --surface-raised: #221D17; --ink: #F1E9DA; --ink-muted: #ADA192; --line: #362E25;
+  --brand: #D9A441; --brand-strong: #E8BD68; --brand-soft: #33281A; --on-brand: #14110D; --focus: #D9A441; --accent-2: #7FB3A1;
+  --glow: rgba(217,164,65,.24); --spot: rgba(217,164,65,.07); --grid: rgba(241,233,218,.05);
+  --shadow-1: none; --shadow-2: 0 8px 24px -12px rgba(0,0,0,.65); --shadow-3: 0 30px 70px -24px rgba(0,0,0,.8);
+  --ink-deep: var(--surface); --panel: var(--surface-raised); --paper: var(--ink); --stone: #D6CBBB; --muted: var(--ink-muted); --lime: var(--brand); --on-lime: var(--on-brand); --coral: #D9654F; --leaf: #7FB3A1;
+  --glass: rgba(241,233,218,.06); --display: var(--font-mono); --body: var(--font-body); --mono: var(--font-mono);
+}
+::selection { background: var(--sel, rgba(113,171,151,.34)); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

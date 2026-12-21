@@ -68,6 +68,14 @@ h1 em{font-style:normal;color:var(--brand)}
 .card b .av{color:var(--ink);width:1.2em;height:1.2em}
 .card span{display:block;margin-top:8px;color:var(--ink-muted);font-size:16px}
 .card .rules{color:var(--ink)}
+/* the reveal on a phone arrives the way it does on the tv: it rises in, then the verdict pops */
+.result{animation:resIn .55s cubic-bezier(.2,.9,.3,1.1) both}
+.result .verdict{animation:verPop .6s .35s cubic-bezier(.2,.9,.3,1.5) both}
+.result.good{animation:resIn .55s cubic-bezier(.2,.9,.3,1.1) both,goodGlow 1.4s .4s ease-out 1}
+@keyframes resIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes verPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes goodGlow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 55%,transparent)}100%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion:reduce){.result,.result .verdict{animation:none}}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand);margin-right:10px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
 /* buzzer */
@@ -185,7 +193,7 @@ h1 em{font-style:normal;color:var(--brand)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwllxdr","./bank.js":"./bank.js?v=mxwllxdr","./builder.js":"./builder.js?v=mxwllxdr","./extras.js":"./extras.js?v=mxwllxdr","./firebase-config.js":"./firebase-config.js?v=mxwllxdr","./library.js":"./library.js?v=mxwllxdr","./phones-host.js":"./phones-host.js?v=mxwllxdr","./pics.js":"./pics.js?v=mxwllxdr","./present.js":"./present.js?v=mxwllxdr","./quiz-host.js":"./quiz-host.js?v=mxwllxdr","./quiz-link.js":"./quiz-link.js?v=mxwllxdr","./quiz-tv.js":"./quiz-tv.js?v=mxwllxdr","./rail.js":"./rail.js?v=mxwllxdr","./setup.js":"./setup.js?v=mxwllxdr","./sounds.js":"./sounds.js?v=mxwllxdr","./stats.js":"./stats.js?v=mxwllxdr","./studio.js":"./studio.js?v=mxwllxdr","./tv-extras.js":"./tv-extras.js?v=mxwllxdr","./tv-night.js":"./tv-night.js?v=mxwllxdr","./winners.js":"./winners.js?v=mxwllxdr"}}</script>
+<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwlpegg","./bank.js":"./bank.js?v=mxwlpegg","./builder.js":"./builder.js?v=mxwlpegg","./extras.js":"./extras.js?v=mxwlpegg","./firebase-config.js":"./firebase-config.js?v=mxwlpegg","./library.js":"./library.js?v=mxwlpegg","./phones-host.js":"./phones-host.js?v=mxwlpegg","./pics.js":"./pics.js?v=mxwlpegg","./present.js":"./present.js?v=mxwlpegg","./quiz-host.js":"./quiz-host.js?v=mxwlpegg","./quiz-link.js":"./quiz-link.js?v=mxwlpegg","./quiz-tv.js":"./quiz-tv.js?v=mxwlpegg","./rail.js":"./rail.js?v=mxwlpegg","./setup.js":"./setup.js?v=mxwlpegg","./sounds.js":"./sounds.js?v=mxwlpegg","./stats.js":"./stats.js?v=mxwlpegg","./studio.js":"./studio.js?v=mxwlpegg","./tv-extras.js":"./tv-extras.js?v=mxwlpegg","./tv-night.js":"./tv-night.js?v=mxwlpegg","./winners.js":"./winners.js?v=mxwlpegg"}}</script>
 </head>
 <body>
 <div class="top">

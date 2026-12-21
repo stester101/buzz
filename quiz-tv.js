@@ -86,6 +86,7 @@ function render(el) {
   else if (q.stage === "done" && !AW.running && bsig !== boardSig(q)) { bsig = boardSig(q); flipBoard(el, q, r); }
   update(el, q, r, it);
 }
+let lastQK = "";
 function head(q, r) {
   const n = r.type === "elf" ? 1 : (r.items || []).length;
   const showCount = q.i >= 0 && q.stage !== "done" && q.stage !== "intro" && !((PAPER(r.type)) && (q.stage === "ask" || q.stage === "closed")) && q.stage !== "mark" && q.stage !== "score";
@@ -115,7 +116,9 @@ function build(el, q, r, it) {
   if (it && !["intro", "done", "mark", "score"].includes(st) && (r.type === "clue" || r.type === "pixel") && st === "ask") extra = '<div class="qban" id="qban" hidden></div>';
   el.innerHTML = '<div class="qstage q-' + r.type + ' s-' + st + '" style="--acc:' + (xmas() ? (ACC[r.type] || "#D4FF52") : "var(--brand)") + '">' + h + extra + '</div>';
   const stg = el.firstChild;
-  if (!rm()) stg.animate([{ opacity: 0, transform: q.review ? "none" : "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: q.review ? 250 : 500, easing: OUT });
+  // fade the whole stage in only for a new question or screen; moving ask -> closed -> reveal on the same question must not flash
+  const qk = q.r + ":" + q.i + ":" + (q.ex ? 1 : 0) + ":" + (["ask", "closed", "reveal", "vote"].includes(st) ? "q" : st), same = qk === lastQK; lastQK = qk;
+  if (!rm()) stg.animate([{ opacity: same ? 1 : 0, transform: q.review || same ? "none" : "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: q.review ? 250 : same ? 200 : 500, easing: OUT });
   if (st === "intro") return introAnim(el);
   if (st === "done") return wantAwards(q) ? awardsAnim(el, q, r) : doneAnim(el, q, r);
   if (st === "mark") { A(el.querySelector(".tvnow"), [{ opacity: 0, transform: "translateY(14px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 600 }); return; }

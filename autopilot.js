@@ -36,7 +36,7 @@ function describe() {
   if (st === "ask") {
     if (PAPER(r.type)) {
       const d = q.ex ? 12 : (askDur(r) || (r.type === "tune" ? 32 : 26));
-      return { K: base, label: q.ex ? "show the practice answer" : (q.i >= n - 1 ? "start marking" : "next " + (r.type === "tune" ? "song" : "question")), wait: ms(d), act: P };
+      return { K: base, label: q.ex ? "show the practice answer" : (q.i >= n - 1 ? "start marking" : "next " + (r.type === "tune" ? "song" : "question")), wait: ms(d), act: P, early: () => r.type === "paper" && !q.ex && got >= teams.length && now - q.t0 > ms(2.6) };
     }
     if (BUZZ(r.type)) {
       const b = H.firstBuzz();

@@ -414,7 +414,7 @@ function detail(r, it, R) {
   const d = {}, each = k => (S.teams || []).forEach((t, i) => { const v = k(String(i)); if (v) d[i] = v; });
   if (r.type === "map" && R.dist) each(k => R.dist[k] != null ? Math.round(R.dist[k]).toLocaleString("en-GB") + " miles away" : "");
   else if (NUMQ(r.type) && R.answers) each(k => { if (R.answers[k] == null) return ""; const df = R.answers[k] - R.truth, f = v => r.type === "price" ? "£" + Math.abs(v).toFixed(2) : (+Math.abs(v).toFixed(2)).toLocaleString("en-GB"); return df === 0 ? "spot on!" : (R.bust || []).includes(k) ? "bust: " + f(df) + " over" : r.type === "price" ? f(df) + " under" : f(df) + " away"; });
-  else if (r.type === "unique" && R.answers) each(k => { if (R.answers[k] == null) return ""; if (R.bad[k]) return "not accepted"; const g = R.groups[R.merge[k] || norm(R.answers[k])] || [+k]; return g.length === 1 ? "unique!" : "clashed with " + (g.length - 1) + " team" + (g.length === 2 ? "" : "s"); });
+  else if (r.type === "unique" && R.answers) each(k => { if (R.answers[k] == null) return ""; if (R.bad[k]) return "not accepted"; const g = R.groups[R.merge[k] || (R.auto && R.auto[k]) || norm(R.answers[k])] || [+k]; return g.length === 1 ? "unique!" : "clashed with " + (g.length - 1) + " team" + (g.length === 2 ? "" : "s"); });
   else if (r.type === "first" && R.votes) each(k => R.votes[k] == null ? "" : R.votes[k] === R.right ? "right" : "wrong");
   else if (r.type === "bluff" && R.options) each(k => { const bits = []; const v = R.votes[k], o = v != null ? R.options[v] : null; if ((R.found || []).includes(+k)) bits.push("you wrote the real answer"); if (o && o.truth) bits.push("you found it"); else if (o) bits.push("fooled by \u201c" + o.text + "\u201d"); const n = Object.entries(R.votes).filter(([t, x]) => t !== k && R.options[x] && !R.options[x].truth && R.options[x].teams.includes(+k)).length; if (n) bits.push("you fooled " + n + " team" + (n === 1 ? "" : "s")); return bits.join(" · "); });
   else if (BUZZ(r.type)) each(k => R.winner != null && String(R.winner) === k ? "you got it" : "");
@@ -789,8 +789,8 @@ function resultHTML(r, R, q) {
     const sel = window._qsel != null && R.answers[window._qsel] != null ? window._qsel : null;
     const tip = q.stage !== "closed" ? '' : sel != null ? '<p class="sub mergetip">now tap <b>same as this</b> on the answer that matches “' + esc3(R.answers[sel]) + '”, or <b>cancel</b>.</p>' : '<p class="sub">same answer spelt differently (Posh / Victoria Beckham)? tap <b>merge</b> on one, then <b>same as this</b> on the other. mark nonsense as wrong.</p>';
     return tip + '<div class="plist">' + (ks.length ? ks.map(k => {
-      const g = R.merge[k] || norm(R.answers[k]), clash = R.groups[g] && R.groups[g].length > 1;
-      const twin = R.merge[k] ? ks.find(x => x !== k && (R.merge[x] || norm(R.answers[x])) === g && !R.merge[x]) : null;
+      const g = R.merge[k] || (R.auto && R.auto[k]) || norm(R.answers[k]), clash = R.groups[g] && R.groups[g].length > 1;
+      const twin = R.merge[k] ? ks.find(x => x !== k && (R.merge[x] || (R.auto && R.auto[x]) || norm(R.answers[x])) === g && !R.merge[x]) : null;
       const btn = sel == null ? '<button class="btn sm" data-q="sel" data-k="' + k + '">merge</button>' : sel === k ? '<button class="btn sm on" data-q="sel" data-k="' + k + '">cancel</button>' : '<button class="btn sm main" data-q="sel" data-k="' + k + '">same as this</button>';
       return row(k, '“' + esc3(R.answers[k]) + '”' + (R.bad[k] ? ' · wrong' : R.merge[k] ? ' · merged' + (twin != null ? ' with “' + esc3(R.answers[twin]) + '”' : '') : clash ? ' · clash' : ''), R.pts[k],
         (q.stage === "closed" ? (R.merge[k] && sel == null ? '<button class="btn sm" data-q="unmerge" data-k="' + k + '">unmerge</button>' : btn) + '<button class="btn sm warn" data-q="bad" data-k="' + k + '">' + (R.bad[k] ? 'undo' : 'wrong') + '</button>' : ''));
@@ -843,7 +843,7 @@ document.addEventListener("click", e => {
   else if (a === "sel" && R) {
     const k = b.dataset.k;
     if (window._qsel == null) window._qsel = k;
-    else { if (window._qsel !== k) { const g = R.merge[window._qsel] || norm(R.answers[window._qsel]); const old = R.merge[k] || norm(R.answers[k]); Object.keys(R.answers).forEach(x => { if ((R.merge[x] || norm(R.answers[x])) === old) R.merge[x] = g; }); uniqueScore(R); save(); } window._qsel = null; }
+    else { if (window._qsel !== k) { const g = R.merge[window._qsel] || (R.auto && R.auto[window._qsel]) || norm(R.answers[window._qsel]); const old = R.merge[k] || (R.auto && R.auto[k]) || norm(R.answers[k]); Object.keys(R.answers).forEach(x => { if ((R.merge[x] || norm(R.answers[x])) === old) R.merge[x] = g; }); uniqueScore(R); save(); } window._qsel = null; }
     renderHost();
   }
 });

@@ -288,7 +288,7 @@ function uniqueReveal(q, r, it, R) {
   const ans = R.answers || {}, bad = R.bad || {}, pts = R.pts || {}, merge = R.merge || {};
   const ks = Object.keys(ans);
   if (!ks.length) { box.innerHTML = '<div class="tvbox"><p class="qsub">no answers this time</p></div>'; return; }
-  const grp = k => bad[k] ? "!" + k : merge[k] || norm(ans[k]);
+  const grp = k => bad[k] ? "!" + k : merge[k] || (R.auto && R.auto[k]) || norm(ans[k]);
   // a steady shuffle (same order if the tv reloads)
   let seed = (q.r + 1) * 97 + (q.i + 1) * 31;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;

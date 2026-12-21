@@ -184,7 +184,7 @@ h1 em{font-style:normal;color:var(--brand)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwl1xpy","./bank.js":"./bank.js?v=mxwl1xpy","./builder.js":"./builder.js?v=mxwl1xpy","./extras.js":"./extras.js?v=mxwl1xpy","./firebase-config.js":"./firebase-config.js?v=mxwl1xpy","./library.js":"./library.js?v=mxwl1xpy","./phones-host.js":"./phones-host.js?v=mxwl1xpy","./pics.js":"./pics.js?v=mxwl1xpy","./present.js":"./present.js?v=mxwl1xpy","./quiz-host.js":"./quiz-host.js?v=mxwl1xpy","./quiz-link.js":"./quiz-link.js?v=mxwl1xpy","./quiz-tv.js":"./quiz-tv.js?v=mxwl1xpy","./rail.js":"./rail.js?v=mxwl1xpy","./setup.js":"./setup.js?v=mxwl1xpy","./sounds.js":"./sounds.js?v=mxwl1xpy","./stats.js":"./stats.js?v=mxwl1xpy","./studio.js":"./studio.js?v=mxwl1xpy","./tv-extras.js":"./tv-extras.js?v=mxwl1xpy","./tv-night.js":"./tv-night.js?v=mxwl1xpy","./winners.js":"./winners.js?v=mxwl1xpy"}}</script>
+<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwl4gzv","./bank.js":"./bank.js?v=mxwl4gzv","./builder.js":"./builder.js?v=mxwl4gzv","./extras.js":"./extras.js?v=mxwl4gzv","./firebase-config.js":"./firebase-config.js?v=mxwl4gzv","./library.js":"./library.js?v=mxwl4gzv","./phones-host.js":"./phones-host.js?v=mxwl4gzv","./pics.js":"./pics.js?v=mxwl4gzv","./present.js":"./present.js?v=mxwl4gzv","./quiz-host.js":"./quiz-host.js?v=mxwl4gzv","./quiz-link.js":"./quiz-link.js?v=mxwl4gzv","./quiz-tv.js":"./quiz-tv.js?v=mxwl4gzv","./rail.js":"./rail.js?v=mxwl4gzv","./setup.js":"./setup.js?v=mxwl4gzv","./sounds.js":"./sounds.js?v=mxwl4gzv","./stats.js":"./stats.js?v=mxwl4gzv","./studio.js":"./studio.js?v=mxwl4gzv","./tv-extras.js":"./tv-extras.js?v=mxwl4gzv","./tv-night.js":"./tv-night.js?v=mxwl4gzv","./winners.js":"./winners.js?v=mxwl4gzv"}}</script>
 </head>
 <body>
 <div class="top">
@@ -206,6 +206,7 @@ import { unlock, play, setMuted } from "./sounds.js";
 import "./assets/avatars.js";
 const $ = id => document.getElementById(id), main = $("main");
 const store = { get(k) { try { return localStorage.getItem(k) } catch (e) { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} } };
+const rline = p => { const t = +p.rt, r = String(p.round || ""); if (!t) return r; const m = /^round (\d+)/.exec(r); return m ? "round " + m[1] + " of " + t + (+m[1] === t ? " · last round" : " · " + (t - +m[1]) + " to go") + r.slice(m[0].length) : r; };
 const clean = s => String(s || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 let code = clean(new URLSearchParams(location.search).get("r") || store.get("bz_room"));
 let uid = null, teams = null, team = null, prompt = { kind: "idle", id: 0 }, connected = false;
@@ -331,7 +332,7 @@ function draw() {
 // between questions: round, rules, pens/phones badge, paper question, latest marked answer
 function idleScreen(p) {
   const wrap = el("div", "fade"); wrap.style.cssText = "display:flex;flex-direction:column;gap:12px";
-  if (p.round) wrap.append(el("p", "kicker", String(p.round) + (p.n ? " · " + p.n : "")));
+  if (p.round) wrap.append(el("p", "kicker", rline(p) + (p.n ? " · " + p.n : "")));
   if (p.title) { const h = el("h1", "sm"); h.textContent = String(p.title); wrap.append(h); }
   const nTxt = p.n ? String(p.n).replace(/\s*\/\s*/, " of ") : "";
   if (p.how === "pen") wrap.append(el("div", "pill pen", "pens ready" + (nTxt ? " · " + (p.type === "tune" ? "song " : "question ") + nTxt : "")));
@@ -456,7 +457,7 @@ const hasResult = p => !p.open && (p.answer != null || (p.pts && typeof p.pts ==
 const myPts = p => Number(p.pts && team != null ? p.pts[team] : 0) || 0;
 function head(p, fallback, small) {
   const w = el("div"); w.style.cssText = "display:flex;flex-direction:column;gap:6px";
-  if (p.round) w.append(el("p", "kicker", String(p.round) + (p.n ? " · " + p.n : "")));
+  if (p.round) w.append(el("p", "kicker", rline(p) + (p.n ? " · " + p.n : "")));
   const h = el("h1", small ? "sm" : null); h.textContent = p.title ? String(p.title) : fallback; w.append(h);
   if (p.sub) w.append(el("p", "lead factline", String(p.sub).replace("____", "_____")));
   if (hasResult(p)) w.append(resultLine(p));

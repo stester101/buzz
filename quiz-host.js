@@ -319,7 +319,7 @@ function freshShow() {
 }
 /* ---------- stages ---------- */
 function ensureTv() { if (S.phase !== "quiz") S.phase = "quiz"; const q = Q(); if (!q.started) q.started = Date.now(); }
-function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, how: r.type === "tune" ? "pen" : "phone" }; }
+function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, rt: (S.quiz.rounds || []).length, how: r.type === "tune" ? "pen" : "phone" }; }
 // leaving a question that is open and not scored yet: close the phones and forget the half-collected answers
 function leave() {
   const q = Q(); if (!round()) return;
@@ -423,7 +423,7 @@ function detail(r, it, R) {
 }
 function startRound(k) {
   const q = Q(); q.r = k; q.i = -1; q.ex = false; q.stage = "intro"; q.mi = -1; q.review = false; ensureTv();
-  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, how: PAPER(r.type) ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
+  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, rt: (S.quiz.rounds || []).length, how: PAPER(r.type) ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
   save(); renderHost();
 }
 function capPaper() {

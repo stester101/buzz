@@ -193,7 +193,7 @@ h1 em{font-style:normal;color:var(--brand)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwm7gen","./bank.js":"./bank.js?v=mxwm7gen","./builder.js":"./builder.js?v=mxwm7gen","./extras.js":"./extras.js?v=mxwm7gen","./firebase-config.js":"./firebase-config.js?v=mxwm7gen","./library.js":"./library.js?v=mxwm7gen","./phones-host.js":"./phones-host.js?v=mxwm7gen","./pics.js":"./pics.js?v=mxwm7gen","./present.js":"./present.js?v=mxwm7gen","./quiz-host.js":"./quiz-host.js?v=mxwm7gen","./quiz-link.js":"./quiz-link.js?v=mxwm7gen","./quiz-tv.js":"./quiz-tv.js?v=mxwm7gen","./rail.js":"./rail.js?v=mxwm7gen","./setup.js":"./setup.js?v=mxwm7gen","./sounds.js":"./sounds.js?v=mxwm7gen","./stats.js":"./stats.js?v=mxwm7gen","./studio.js":"./studio.js?v=mxwm7gen","./tv-extras.js":"./tv-extras.js?v=mxwm7gen","./tv-night.js":"./tv-night.js?v=mxwm7gen","./winners.js":"./winners.js?v=mxwm7gen"}}</script>
+<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwma67x","./bank.js":"./bank.js?v=mxwma67x","./builder.js":"./builder.js?v=mxwma67x","./extras.js":"./extras.js?v=mxwma67x","./firebase-config.js":"./firebase-config.js?v=mxwma67x","./library.js":"./library.js?v=mxwma67x","./phones-host.js":"./phones-host.js?v=mxwma67x","./pics.js":"./pics.js?v=mxwma67x","./present.js":"./present.js?v=mxwma67x","./quiz-host.js":"./quiz-host.js?v=mxwma67x","./quiz-link.js":"./quiz-link.js?v=mxwma67x","./quiz-tv.js":"./quiz-tv.js?v=mxwma67x","./rail.js":"./rail.js?v=mxwma67x","./setup.js":"./setup.js?v=mxwma67x","./sounds.js":"./sounds.js?v=mxwma67x","./stats.js":"./stats.js?v=mxwma67x","./studio.js":"./studio.js?v=mxwma67x","./tv-extras.js":"./tv-extras.js?v=mxwma67x","./tv-night.js":"./tv-night.js?v=mxwma67x","./winners.js":"./winners.js?v=mxwma67x"}}</script>
 </head>
 <body>
 <div class="top">
@@ -555,11 +555,13 @@ function buzzScreen(p) {
   parts.push(wrap, st);
   // first to buzz can type what they said, so a test run or an autopilot host can judge it without hearing it
   if (mine && pos === 0 && !out) {
-    const row = el("div", "guessrow"); row.style.cssText = "display:flex;gap:8px;margin-top:12px";
+    const row = el("div", "guessrow"); row.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:14px";
     if (sent[p.id] != null) row.append(el("p", "lead", "you said: " + String(sent[p.id])));
     else {
-      const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "type what you said"; inp.setAttribute("aria-label", "your guess"); inp.autocomplete = "off"; inp.style.cssText = "flex:1;min-width:0";
-      const go = el("button", "btn", "send"); go.onclick = () => { const v = inp.value.trim(); if (v) submit(v); };
+      const inp = el("input", "txt"); inp.maxLength = 60; inp.placeholder = "type what you said"; inp.autocomplete = "off"; inp.enterKeyHint = "send"; inp.spellcheck = false; inp.setAttribute("aria-label", "your guess");
+      const go = el("button", "big", "send"); go.type = "button"; go.disabled = true;
+      inp.oninput = () => { go.disabled = !inp.value.trim(); };
+      go.onclick = () => { const v = inp.value.trim().replace(/\s+/g, " "); if (v) { inp.blur(); submit(v); } };
       inp.onkeydown = e => { if (e.key === "Enter") go.onclick(); };
       row.append(inp, go);
     }
@@ -643,15 +645,17 @@ function textScreen(p) {
   }
   if (!p.open) { parts.push(sentLine("answers closed")); return main.replaceChildren(...parts); }
   const had = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("txt");
-  const inp = el("input", "txt"); inp.maxLength = 40; inp.placeholder = "your answer"; inp.value = draft.txt != null ? draft.txt : (editing ? String(mine) : ""); inp.autocomplete = "off"; inp.setAttribute("aria-label", "your answer"); inp.enterKeyHint = "send";
-  const cnt = el("p", "small count", inp.value.length + "/40");
+  const inp = el("input", "txt"); inp.maxLength = 60; inp.enterKeyHint = "send"; inp.autocapitalize = "sentences"; inp.spellcheck = false; inp.setAttribute("autocorrect", "off"); inp.placeholder = "your answer"; inp.value = draft.txt != null ? draft.txt : (editing ? String(mine) : ""); inp.autocomplete = "off"; inp.setAttribute("aria-label", "your answer"); inp.enterKeyHint = "send";
+  const cnt = el("p", "small count", inp.value.length + "/60");
   const go = el("button", "big", editing ? "send new answer" : "send"); go.type = "button"; go.disabled = !inp.value.trim();
-  inp.oninput = () => { draft.txt = inp.value; cnt.textContent = inp.value.length + "/40"; go.disabled = !inp.value.trim(); };
+  inp.oninput = () => { draft.txt = inp.value; cnt.textContent = inp.value.length + "/60"; go.disabled = !inp.value.trim(); };
   const send = () => { const v = inp.value.trim().replace(/\s+/g, " "); if (v) { draft.txt = v; if (p.keep) store.set("bz_fake_" + code, v); inp.blur(); submit(v); } };
   go.onclick = send; inp.onkeydown = e => { if (e.key === "Enter") send(); };
   parts.push(inp, cnt, go);
   if (editing) parts.push(altBtn("keep my old answer", () => { draft.editing = false; draft.txt = null; render(true); }, true));
   main.replaceChildren(...parts);
+  if (inp && p.open && mine == null && !draft.focusedFor) draft.focusedFor = {};
+  if (inp && p.open && mine == null && draft.focusedFor && !draft.focusedFor[p.id]) { draft.focusedFor[p.id] = 1; draft.focus = true; }
   if (inp && (had || draft.focus)) { draft.focus = false; inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
 }
 

@@ -663,7 +663,9 @@ function markHTML(q, r) {
   const tune = r.type === "tune", items = r.items || [];
   if (!(q.mi >= 0)) return '<div class="qcenter"><div class="tvbox"><p class="qkick">marking time</p><h1 class="qtitle sm">swap sheets</h1><p class="qrules">pass your sheet to the team next to you. the answers come up one by one. ' + (tune ? 'a tick for the song, a tick for the artist' : 'a tick for each right answer') + ((+sc(r).each || 1) !== 1 ? ' (each tick is worth ' + sc(r).each + ')' : '') + '.</p>' + swapHTML() + '</div></div>';
   const n = items.length, mi = Math.min(q.mi, n - 1), it = items[mi] || {}, earlier = items.slice(0, mi);
-  return '<div class="tvmark"><div class="tvbox tvnow"><p class="qkick">' + (tune ? 'song ' : 'question ') + (mi + 1) + ' of ' + n + '</p>' + (!tune && it.q ? '<p class="tvnq">' + e(it.q) + '</p>' : '') + '<p class="tvna">' + e(it.a) + '</p></div>' +
+  const PR = (q.results && q.results[q.r + ":" + mi]) || {}, pa = PR.pa || {};
+  let sh = 0; const teamAns = !tune && Object.keys(pa).length ? '<div class="tvpa">' + (S.teams || []).map((t, k) => { if (pa[k] == null) return ""; const ok = PR.pm && PR.pm[k]; return '<div class="pai ' + (ok ? 'ok' : 'no') + '" style="--c:' + col(k) + ';--d:' + (1.4 + (sh++) * .7).toFixed(1) + 's"><i></i><b>' + e(tn(k)) + '</b><span>' + e(pa[k]) + '</span><em></em></div>'; }).join("") + '</div>' : '';
+  return '<div class="tvmark"><div class="tvbox tvnow"><p class="qkick">' + (tune ? 'song ' : 'question ') + (mi + 1) + ' of ' + n + '</p>' + (!tune && it.q ? '<p class="tvnq">' + e(it.q) + '</p>' : '') + '<p class="tvna">' + e(it.a) + '</p></div>' + teamAns +
     (earlier.length ? '<ol class="qmark' + (earlier.length > 5 ? ' two' : '') + '">' + earlier.map((x, i) => '<li><b>' + (i + 1) + '</b>' + (tune ? '' : '<small>' + e(x.q) + '</small>') + '<em>' + e(x.a) + '</em></li>').join("") + '</ol>' : '') + '</div>';
 }
 

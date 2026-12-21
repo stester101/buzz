@@ -161,7 +161,7 @@ async function solo() {
   quickTeams(names);
   const L = S.live || (S.live = {}); L.showJoin = false;
   QH().freshShow();
-  S.bots = true; S.autopilot = true; S.solo = true; S.apPace = "quick"; paused = false; K = "";
+  S.bots = true; S.autopilot = true; S.solo = true; S.apPace = "relaxed"; paused = false; K = "";
   hostTab = "show"; try { localStorage.setItem("bz_tab", "show"); } catch (_) {}
   QH().startRound(0); save(); renderHost();
   window.Studio && Studio.toast("practice solo: you and 3 bot teams. autopilot is running", "ok");

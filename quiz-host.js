@@ -513,9 +513,13 @@ function closeAsk() {
   }
   save(); renderHost();
 }
+// answers that mean the same thing count as one: spaces, plurals, small typos, and one answer inside the other ("red coat" / "a red coat")
+const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+const same = (x, y) => { const a = x.replace(/ /g, "").replace(/s$/, ""), b = y.replace(/ /g, "").replace(/s$/, ""); if (!a || !b) return false; if (a === b) return true; const L = Math.min(a.length, b.length); if (L >= 4 && (a.includes(b) || b.includes(a)) && Math.abs(a.length - b.length) <= 6) return true; return L >= 5 && lev(a, b) <= (L >= 9 ? 2 : 1); };
+function autoKeys(answers) { const keys = {}, reps = []; Object.entries(answers).forEach(([k, t]) => { const n = norm(t); const hit = reps.find(r => same(r, n)); if (hit) keys[k] = hit; else { reps.push(n); keys[k] = n; } }); return keys; }
 function uniqueScore(R) {
-  const groups = {};
-  Object.entries(R.answers).forEach(([k, t]) => { if (R.bad[k]) return; const g = R.merge[k] || norm(t); (groups[g] = groups[g] || []).push(+k); });
+  const groups = {}, auto = autoKeys(R.answers); R.auto = auto;
+  Object.entries(R.answers).forEach(([k, t]) => { if (R.bad[k]) return; const g = R.merge[k] || auto[k] || norm(t); (groups[g] = groups[g] || []).push(+k); });
   R.groups = groups; R.pts = {}; R.jok = 0; const each = +sc(round()).each || 2;
   Object.values(groups).forEach(ks => { if (ks.length === 1) R.pts[ks[0]] = each; });
 }

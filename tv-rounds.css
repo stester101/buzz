@@ -441,3 +441,5 @@ html:not([data-theme="christmas"]) .qtitle.sm::after{display:none}
 /* pin ranking rows: name takes the space, numbers sit on the right */
 .qr>span{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal}
 .qr{align-items:center}
+/* the avatar is itself a span inside the chip: it must not pick up the chip's dark pill background */
+.qchips span .bav{background:none !important;padding:0;border-radius:0;animation:none}

@@ -175,14 +175,14 @@ export function estMin(x) {
 }
 // practice question at the start of every round: always the same one for each round type, never scores
 export const EXQ = {
-  paper: { q: "What colour is a London bus?", a: "red" },
+  paper: { q: "What colour is a London bus?", a: "red", bots: ["red", "red", "blue", "green"] },
   tune: { a: "Happy Birthday", note: "hum it or sing it yourself" },
-  unique: { q: "Name a fruit" },
+  unique: { q: "Name a fruit", bots: ["apple", "banana", "orange", "strawberry", "grapes", "pear", "mango", "pineapple"] },
   map: { q: "London", map: "uk", lat: 51.507, lon: -0.128 },
   price: { q: "A first class stamp (2025)", price: 1.7 },
   first: { a: "The telephone", ya: 1876, b: "The television", yb: 1927 },
   closest: { q: "How many keys are there on a piano?", a: 88, u: "keys" },
-  bluff: { q: "A group of crows is called a ____", a: "murder" },
+  bluff: { q: "A group of crows is called a ____", a: "murder", fakes: ["flock", "parliament", "gaggle", "pride", "storm"] },
   clue: { a: "a banana", clues: ["I'm technically a berry", "I grow in bunches called hands", "I go brown as I get older", "Monkeys are famous for loving me", "I'm long and yellow, and you peel me"] },
   pixel: { a: "an apple", img: "./img/example-pixel.png" }
 };

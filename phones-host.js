@@ -178,6 +178,7 @@ function botsFor(p) {
         else v = Math.max(0, Math.round(v));
       }
       else if (p.kind === "text" && r && r.type === "bluff") v = pool(it && it.fakes && it.fakes.length ? it.fakes : FAKE_WORDS, used);
+      else if (p.kind === "text" && r && r.type === "paper") v = it && it.a && rnd() < .35 + sk * .45 ? String(it.a) : pickOne(BOT_WORDS);
       else if (p.kind === "text") v = rnd() < .97 && it && it.bots && it.bots.length ? pool(it.bots, used) : pickOne(BOT_WORDS);
       else if (p.kind === "choice" && p.noSelf && H && H.res) { // bluff vote: find the truth or fall for a fake (never their own)
         const Rr = H.res(), opts = (Rr && Rr.options) || [], L = "ABCDEFGHIJ";

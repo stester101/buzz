@@ -16,8 +16,10 @@ function roomCode() {
   if (!S.room) { S.room = Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join(""); save(); }
   return S.room;
 }
-function joinURL() { return location.origin + location.pathname.replace(/[^/]*.html$/, "") + "play.html?r=" + code; }
-window.joinURL = c => location.origin + location.pathname.replace(/[^/]*.html$/, "") + "play.html?r=" + c;
+// the version tag makes a phone fetch the newest page instead of a copy it kept
+const BV = () => { const m = /\?v=(\w+)/.exec((document.querySelector('script[type="importmap"]') || {}).textContent || ""); return m ? "&v=" + m[1] : ""; };
+function joinURL() { return location.origin + location.pathname.replace(/[^/]*.html$/, "") + "play.html?r=" + code + BV(); }
+window.joinURL = c => location.origin + location.pathname.replace(/[^/]*.html$/, "") + "play.html?r=" + c + BV();
 
 // rebuild S.live from the latest snapshots for the prompt that is open now
 function derive() {

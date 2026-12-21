@@ -187,7 +187,7 @@ export const EXQ = {
   pixel: { a: "an apple", img: "./img/example-pixel.png" }
 };
 // seconds on the clock while a question is open (0 = no timer, the host moves on). paper rounds and clue ladders are off unless set
-export const askDur = r => !r ? 0 : PAPER(r.type) ? (+r.pdur || 0) : r.type === "clue" ? (+r.cdur || 0) : r.dur != null ? +r.dur : (TYPES[r.type] || {}).dur || 0;
+export const askDur = r => !r ? 0 : PAPER(r.type) ? (+r.pdur || (r.type === "paper" ? 30 : 0)) : r.type === "clue" ? (+r.cdur || 0) : r.dur != null ? +r.dur : (TYPES[r.type] || {}).dur || 0;
 export const voteDur = r => +(r && r.vdur) || 30;
 export const hasEx = r => !!(r && EXQ[r.type] && !r.tb && r.ex !== false);
 const round = () => Q().rounds[Q().r];
@@ -445,6 +445,7 @@ function ask(exStart) {
   if (r.type !== "elf" && !q.ex && !q.seen[key()]) { q.seen[key()] = 1; maybeElf(); } else elfOff();
   if (phonesDown() && (PHONE(r.type))) P2().setPrompt("idle", Object.assign(m, { rules: "phones are off for this one: write your answer on paper." }));
   else if (r.type === "map") P2().setPrompt("map", Object.assign(m, { map: it.map, title: "where is " + it.q + "?" }));
+  else if (r.type === "paper" && !q.ex) P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "type your answer. the host marks it at the end of the round" }));
   else if (r.type === "unique") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "only answers no other team gives will score" }));
   else if (r.type === "bluff") P2().setPrompt("text", Object.assign(m, { title: "write a fake answer", sub: it.q, keep: true }));
   else if (r.type === "price") P2().setPrompt("number", Object.assign(m, { title: "how much is it?", sub: it.q, fmt: "money" }));
@@ -528,6 +529,10 @@ function reveal() {
     const fooled = {}; // 1 per team fooled, capped at 3 a fact so one lucky fake cannot swing the night
     Object.entries(R.votes).forEach(([k, idx]) => { const o = R.options[idx]; if (o.truth) R.pts[k] = (R.pts[k] || 0) + s.find; else o.teams.forEach(t => { if (String(t) !== k) fooled[t] = (fooled[t] || 0) + 1; }); });
     Object.entries(fooled).forEach(([t, n]) => { R.pts[t] = (R.pts[t] || 0) + Math.min(s.cap, n) * s.fool; });
+  }
+  if (r.type === "paper" && !q.ex) {
+    P2().closePrompt(); R.pa = {}; R.pm = {};
+    Object.entries(liveAns()).forEach(([k, a]) => { const t = ansText(a); if (!t) return; R.pa[k] = t; const n = norm(t), m = norm(it.a); R.pm[k] = !!n && !!m && (n === m || (m.length > 3 && (n.includes(m) || m.includes(n)) && Math.min(n.length, m.length) >= 4)); });
   }
   if (BUZZ(r.type)) P2().closePrompt();
   q.stage = "reveal";
@@ -756,7 +761,9 @@ function extrasHTML(q, r) {
     '<h4>jokers</h4><label class="switch"><input type="checkbox" id="qjoks"' + (jokersOn() ? ' checked' : '') + '><i></i>each team can play one joker for double points on a round</label>' +
     '</details>';
 }
-const botPre = (r, k) => PAPER(r.type) && window.BotPaper ? window.BotPaper(k, Q().r, (r.items || []).length * (r.type === "tune" ? 2 : 1)) : null;
+const phonePre = (r, k) => { if (r.type !== "paper") return null; const q = Q(); let any = false, n = 0; (r.items || []).forEach((_, i) => { const R = q.results[q.r + ":" + i]; if (R && R.pa && R.pa[k] != null) { any = true; if (R.pm && R.pm[k]) n++; } }); return any ? n : null; };
+const botPre = (r, k) => { const p = phonePre(r, k); return p != null ? p : botPre0(r, k); };
+const botPre0 = (r, k) => PAPER(r.type) && window.BotPaper ? window.BotPaper(k, Q().r, (r.items || []).length * (r.type === "tune" ? 2 : 1)) : null;
 function gridHTML(r) {
   const each = +sc(r).each || 1;
   return '<div class="qgrid"><p class="sub">' + (PAPER(r.type) ? 'type how many ' + (r.type === "tune" ? 'ticks (songs + artists)' : 'right answers') + ' each team got' + (each !== 1 ? ': each is worth ' + each + ', worked out for you' : '') : 'type each team\'s points') + ', then save.</p>' + (S.teams || []).map((t, k) => '<label class="qg"><span>' + esc3(t.name) + '</span><input type="number" inputmode="decimal" id="qg-' + k + '" min="-20" max="100" step="1" placeholder="0"' + (botPre(r, k) != null ? ' value="' + botPre(r, k) + '" title="filled in by the rehearsal bot"' : '') + '></label>').join("") + '</div>';

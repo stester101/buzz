@@ -423,7 +423,7 @@ function detail(r, it, R) {
 }
 function startRound(k) {
   const q = Q(); q.r = k; q.i = -1; q.ex = false; q.stage = "intro"; q.mi = -1; q.review = false; ensureTv();
-  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, rt: (S.quiz.rounds || []).length, how: PAPER(r.type) ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
+  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, rt: (S.quiz.rounds || []).length, how: r.type === "tune" ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
   save(); renderHost();
 }
 function capPaper() {

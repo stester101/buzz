@@ -45,7 +45,9 @@ function describe() {
           const guess = window.PhonesBotGuess && PhonesBotGuess(b), right = !!(guess && it && norm(guess) === norm(it.a));
           return { K: base + ":b" + b, label: "judge " + tn(b) + ": " + (right ? "right" : "wrong") + (guess ? " (said " + guess + ")" : ""), wait: ms(2.4), act: () => H.act(right ? "right" : "wrong") };
         }
-        return { hold: tn(b) + " buzzed: press right or wrong" };
+        const typed = A[b] && typeof A[b].v === "string" ? A[b].v.trim() : "";
+        if (typed) { const n = norm(typed), m = norm(it && it.a), right = !!n && !!m && (n === m || (Math.min(n.length, m.length) >= 4 && (n.includes(m) || m.includes(n)))); return { K: base + ":h" + b, label: "judge " + tn(b) + ": " + (right ? "right" : "wrong") + " (typed " + typed + ")", wait: ms(2.4), act: () => H.act(right ? "right" : "wrong") }; }
+        return { hold: tn(b) + " buzzed: type your guess on the phone, or press right or wrong" };
       }
       if (r.type === "clue") { const cd = askDur(r) || 10; return { K: base + ":w", label: (q.clue || 0) < ((it && it.clues) || []).length - 1 ? "next clue" : "nobody got it: reveal", wait: ms(cd), act: P }; }
       return { K: base + ":w", label: "nobody got it: reveal", wait: ((r.dur || 25) * Math.min(1, pace()) + 3) * 1000, act: P };

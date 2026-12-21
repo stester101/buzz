@@ -193,7 +193,7 @@ h1 em{font-style:normal;color:var(--brand)}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwlynbh","./bank.js":"./bank.js?v=mxwlynbh","./builder.js":"./builder.js?v=mxwlynbh","./extras.js":"./extras.js?v=mxwlynbh","./firebase-config.js":"./firebase-config.js?v=mxwlynbh","./library.js":"./library.js?v=mxwlynbh","./phones-host.js":"./phones-host.js?v=mxwlynbh","./pics.js":"./pics.js?v=mxwlynbh","./present.js":"./present.js?v=mxwlynbh","./quiz-host.js":"./quiz-host.js?v=mxwlynbh","./quiz-link.js":"./quiz-link.js?v=mxwlynbh","./quiz-tv.js":"./quiz-tv.js?v=mxwlynbh","./rail.js":"./rail.js?v=mxwlynbh","./setup.js":"./setup.js?v=mxwlynbh","./sounds.js":"./sounds.js?v=mxwlynbh","./stats.js":"./stats.js?v=mxwlynbh","./studio.js":"./studio.js?v=mxwlynbh","./tv-extras.js":"./tv-extras.js?v=mxwlynbh","./tv-night.js":"./tv-night.js?v=mxwlynbh","./winners.js":"./winners.js?v=mxwlynbh"}}</script>
+<script type="importmap" id="vmap">{"imports":{"./autopilot.js":"./autopilot.js?v=mxwm36zi","./bank.js":"./bank.js?v=mxwm36zi","./builder.js":"./builder.js?v=mxwm36zi","./extras.js":"./extras.js?v=mxwm36zi","./firebase-config.js":"./firebase-config.js?v=mxwm36zi","./library.js":"./library.js?v=mxwm36zi","./phones-host.js":"./phones-host.js?v=mxwm36zi","./pics.js":"./pics.js?v=mxwm36zi","./present.js":"./present.js?v=mxwm36zi","./quiz-host.js":"./quiz-host.js?v=mxwm36zi","./quiz-link.js":"./quiz-link.js?v=mxwm36zi","./quiz-tv.js":"./quiz-tv.js?v=mxwm36zi","./rail.js":"./rail.js?v=mxwm36zi","./setup.js":"./setup.js?v=mxwm36zi","./sounds.js":"./sounds.js?v=mxwm36zi","./stats.js":"./stats.js?v=mxwm36zi","./studio.js":"./studio.js?v=mxwm36zi","./tv-extras.js":"./tv-extras.js?v=mxwm36zi","./tv-night.js":"./tv-night.js?v=mxwm36zi","./winners.js":"./winners.js?v=mxwm36zi"}}</script>
 </head>
 <body>
 <div class="top">
@@ -553,6 +553,18 @@ function buzzScreen(p) {
   const parts = [head(p, "buzz in!", true)];
   if (p.worth != null && p.worth !== "") parts.push(el("p", "lead", "worth " + p.worth + (Number(p.worth) === 1 ? " point" : " points")));
   parts.push(wrap, st);
+  // first to buzz can type what they said, so a test run or an autopilot host can judge it without hearing it
+  if (mine && pos === 0 && !out) {
+    const row = el("div", "guessrow"); row.style.cssText = "display:flex;gap:8px;margin-top:12px";
+    if (sent[p.id] != null) row.append(el("p", "lead", "you said: " + String(sent[p.id])));
+    else {
+      const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "type what you said"; inp.setAttribute("aria-label", "your guess"); inp.autocomplete = "off"; inp.style.cssText = "flex:1;min-width:0";
+      const go = el("button", "btn", "send"); go.onclick = () => { const v = inp.value.trim(); if (v) submit(v); };
+      inp.onkeydown = e => { if (e.key === "Enter") go.onclick(); };
+      row.append(inp, go);
+    }
+    parts.push(row);
+  }
   main.replaceChildren(...parts);
 }
 

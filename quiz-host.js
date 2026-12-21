@@ -426,8 +426,14 @@ function startRound(k) {
   const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, how: PAPER(r.type) ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
   save(); renderHost();
 }
+function capPaper() {
+  const q = Q(), r = round(), it = item(), R = res(); if (!r || r.type !== "paper" || q.ex || !it || !R || R.pa) return;
+  R.pa = {}; R.pm = {};
+  Object.entries(liveAns()).forEach(([k, a]) => { const t = ansText(a); if (!t) return; R.pa[k] = t; const n = norm(t), m = norm(it.a); R.pm[k] = !!n && !!m && (n === m || (Math.min(n.length, m.length) >= 4 && (n.includes(m) || m.includes(n)))); });
+}
 function ask(exStart) {
   const q = Q(), r = round(); if (!r) return;
+  if (q.stage === "ask") capPaper();
   if (exStart === true) { q.ex = true; q.i = -1; delete q.results[key()]; }
   else {
     if (q.ex) { q.ex = false; q.i = -1; }
@@ -534,10 +540,7 @@ function reveal() {
     Object.entries(R.votes).forEach(([k, idx]) => { const o = R.options[idx]; if (o.truth) R.pts[k] = (R.pts[k] || 0) + s.find; else o.teams.forEach(t => { if (String(t) !== k) fooled[t] = (fooled[t] || 0) + 1; }); });
     Object.entries(fooled).forEach(([t, n]) => { R.pts[t] = (R.pts[t] || 0) + Math.min(s.cap, n) * s.fool; });
   }
-  if (r.type === "paper" && !q.ex) {
-    P2().closePrompt(); R.pa = {}; R.pm = {};
-    Object.entries(liveAns()).forEach(([k, a]) => { const t = ansText(a); if (!t) return; R.pa[k] = t; const n = norm(t), m = norm(it.a); R.pm[k] = !!n && !!m && (n === m || (m.length > 3 && (n.includes(m) || m.includes(n)) && Math.min(n.length, m.length) >= 4)); });
-  }
+  if (r.type === "paper" && !q.ex) { capPaper(); P2().closePrompt(); }
   if (BUZZ(r.type)) P2().closePrompt();
   q.stage = "reveal";
   if (!R.scored) { if (!q.ex && !R.jok) { R.base = Object.assign({}, R.pts || {}); jokerize(R.pts || (R.pts = {})); R.jok = 1; } R.logId = q.ex ? null : addPts(r.title + " " + (q.i + 1), R.pts); R.scored = true; }

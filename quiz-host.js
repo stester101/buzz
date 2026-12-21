@@ -23,8 +23,8 @@ const num = v => { const n = parseFloat(String(v).replace(/[£,\s]/g, "")); retu
 const semi = v => String(v || "").split(";").map(x => x.trim()).filter(Boolean);
 export const TYPES = {
   paper: {
-    title: "general knowledge", how: "pen and paper", unit: "questions", dur: 30, perItem: 40,
-    rules: "write your answers on your team's sheet. answers are revealed at the end of the round.",
+    title: "general knowledge", how: "phones · type your answers", unit: "questions", dur: 30, perItem: 40,
+    rules: "type your answer on your phone. the answers are revealed at the end of the round.",
     fields: [{ k: "q", label: "question", wide: 1 }, { k: "a", label: "answer" }, { k: "note", label: "host note (only you see it)" }, { k: "img", label: "picture on the tv (optional): upload one or paste a link", kind: "url", wide: 1 }],
     help: "question | answer | host note (optional)", example: "What is the capital of Australia? | Canberra",
     parse(c) { return c[0] && c[1] ? { q: c[0], a: c[1], note: c[2] || "" } : null; }
@@ -125,7 +125,7 @@ const placesText = p => !p.length ? "nothing" : pl(p[0]) + (p.length > 1 ? ", th
 export function rulesText(r) {
   const s = sc(r), p = placesOf(s.places);
   switch (r.type) {
-    case "paper": return "write your answers on your team's sheet. " + pl(s.each) + " per right answer. answers at the end of the round.";
+    case "paper": return "type your answers on your phone. " + pl(s.each) + " per right answer. answers at the end of the round.";
     case "tune": return "listen and write the song and the artist. " + pl(s.each) + " for each. answers at the end of the round.";
     case "unique": return "type an answer no other team will think of. unique answers score " + s.each + ".";
     case "first": return "two things: tap the one that came first. " + pl(s.each) + " for every right answer.";
@@ -319,7 +319,7 @@ function freshShow() {
 }
 /* ---------- stages ---------- */
 function ensureTv() { if (S.phase !== "quiz") S.phase = "quiz"; const q = Q(); if (!q.started) q.started = Date.now(); }
-function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, how: PAPER(r.type) ? "pen" : "phone" }; }
+function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, how: r.type === "tune" ? "pen" : "phone" }; }
 // leaving a question that is open and not scored yet: close the phones and forget the half-collected answers
 function leave() {
   const q = Q(); if (!round()) return;
@@ -451,7 +451,7 @@ function ask(exStart) {
   if (r.type !== "elf" && !q.ex && !q.seen[key()]) { q.seen[key()] = 1; maybeElf(); } else elfOff();
   if (phonesDown() && (PHONE(r.type))) P2().setPrompt("idle", Object.assign(m, { rules: "phones are off for this one: write your answer on paper." }));
   else if (r.type === "map") P2().setPrompt("map", Object.assign(m, { map: it.map, title: "where is " + it.q + "?" }));
-  else if (r.type === "paper" && !q.ex) P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "type your answer. the host marks it at the end of the round" }));
+  else if (r.type === "paper") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "type your answer. the host marks it at the end of the round" }));
   else if (r.type === "unique") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "only answers no other team gives will score" }));
   else if (r.type === "bluff") P2().setPrompt("text", Object.assign(m, { title: "write a fake answer", sub: it.q, keep: true }));
   else if (r.type === "price") P2().setPrompt("number", Object.assign(m, { title: "how much is it?", sub: it.q, fmt: "money" }));

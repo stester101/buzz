@@ -147,11 +147,11 @@ function introAnim(el) {
 }
 function askHTML(q, r, it, R) {
   const st = q.stage, rev = st === "reveal", n = (r.items || []).length, t = r.type;
-  if (PAPER(t) && q.ex) return '<div class="qcenter"><div class="tvbox"><p class="qkick">practice ' + (t === "tune" ? 'song' : 'question') + '</p>' + (t === "tune" ? '<h1 class="qq big">' + (rev ? e(it.a) : 'listen…') + '</h1>' : '<h1 class="qq big">' + e(it.q) + '</h1>' + (rev ? '<p class="qexans">' + e(it.a) + '</p>' : '')) + '<p class="qsub">' + (rev ? 'that’s how it works. the real questions are next.' : t === "tune" ? 'write the song and the artist on your sheet.' : 'write your answer on your team’s sheet.') + '</p></div></div>';
+  if (PAPER(t) && q.ex) return '<div class="qcenter"><div class="tvbox"><p class="qkick">practice ' + (t === "tune" ? 'song' : 'question') + '</p>' + (t === "tune" ? '<h1 class="qq big">' + (rev ? e(it.a) : 'listen…') + '</h1>' : '<h1 class="qq big">' + e(it.q) + '</h1>' + (rev ? '<p class="qexans">' + e(it.a) + '</p>' : '')) + '<p class="qsub">' + (rev ? 'that’s how it works. the real questions are next.' : t === "tune" ? 'write the song and the artist on your sheet.' : 'type your answer on your phone.') + '</p></div></div>';
   if (PAPER(t)) {
     const prev = !rev && t === "paper" && q.i > 0 && r.items[q.i - 1] ? r.items[q.i - 1].q : "";
     if (t === "tune") return '<div class="qcenter"><div class="tvbox"><p class="qkick">song ' + (q.i + 1) + ' of ' + n + pips(n, q.i) + '</p><div class="qeq' + (rm() ? ' still' : '') + '">' + Array.from({ length: 9 }, (_, i) => '<i style="--d:' + (.5 + (i * 37 % 9) / 12).toFixed(2) + 's"></i>').join("") + '</div><p class="qrules">write the song and the artist on your sheet.</p></div></div>';
-    return '<div class="qcenter"><div class="tvbox"><p class="qkick">question ' + (q.i + 1) + ' of ' + n + pips(n, q.i) + '</p>' + pic(it) + '<h1 class="qq big' + qsize(it.q) + '">' + e(it.q) + '</h1><p class="qsub">write your answer on your team\'s sheet.</p></div>' + (prev ? '<p class="tvprev">previous: ' + e(prev) + '</p>' : '') + '</div>';
+    return '<div class="qcenter"><div class="tvbox"><p class="qkick">question ' + (q.i + 1) + ' of ' + n + pips(n, q.i) + '</p>' + pic(it) + '<h1 class="qq big' + qsize(it.q) + '">' + e(it.q) + '</h1><p class="qsub">type your answer on your phone.</p></div>' + chips() + (prev ? '<p class="tvprev">previous: ' + e(prev) + '</p>' : '') + '</div>';
   }
   const sub = txt => '<p class="qsub">' + e(wait(q, txt)) + '</p>';
   const rvq = rev ? " rv" : "";
@@ -661,6 +661,7 @@ function swapHTML() {
 }
 function markHTML(q, r) {
   const tune = r.type === "tune", items = r.items || [];
+  if (!(q.mi >= 0) && r.type === "paper") return '<div class="qcenter"><div class="tvbox"><p class="qkick">answers time</p><h1 class="qtitle sm">here come the answers</h1><p class="qrules">the right answer comes up first. then you see what every team typed.' + ((+sc(r).each || 1) !== 1 ? ' each right answer is worth ' + sc(r).each + '.' : '') + '</p></div></div>';
   if (!(q.mi >= 0)) return '<div class="qcenter"><div class="tvbox"><p class="qkick">marking time</p><h1 class="qtitle sm">swap sheets</h1><p class="qrules">pass your sheet to the team next to you. the answers come up one by one. ' + (tune ? 'a tick for the song, a tick for the artist' : 'a tick for each right answer') + ((+sc(r).each || 1) !== 1 ? ' (each tick is worth ' + sc(r).each + ')' : '') + '.</p>' + swapHTML() + '</div></div>';
   const n = items.length, mi = Math.min(q.mi, n - 1), it = items[mi] || {}, earlier = items.slice(0, mi);
   const PR = (q.results && q.results[q.r + ":" + mi]) || {}, pa = PR.pa || {};

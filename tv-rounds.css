@@ -432,3 +432,6 @@ html:not([data-theme="christmas"]) .qtitle.sm::after{display:none}
 .pai.no em{color:var(--muted,#aaa)}.pai.no em::after{content:"wrong"}
 @keyframes paiIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pai{animation-duration:.01s}}
+/* a team's chip pops when its answer comes in */
+.qchips span.on{animation:chipPop .55s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes chipPop{0%{transform:scale(.7);opacity:.4}60%{transform:scale(1.15)}100%{transform:none;opacity:1}}

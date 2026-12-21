@@ -56,7 +56,7 @@ function describe() {
   }
   if (st === "closed") return { K: base, label: "show the answer", wait: ms(2.5), act: P };
   if (st === "vote") { const vd = voteDur(r), left = Math.max(0, q.t0 + vd * 1000 - (q.pause || now)); return { K: base, label: "show the answer (" + got + " of " + teams.length + " voted)", wait: left + 1800, act: P, early: () => got >= teams.length && now - q.t0 > ms(2.6) }; }
-  if (st === "reveal") return { K: base, label: q.ex ? "start the real questions" : (q.i >= n - 1 ? "finish the round" : "next question"), wait: ms(q.ex ? 5 : 7), act: P };
+  if (st === "reveal") return { K: base, label: q.ex ? "start the real questions" : (q.i >= n - 1 ? "finish the round" : "next question"), wait: ms(q.ex ? 7 : ({ bluff: 20, unique: 15, map: 11, closest: 11, price: 11, first: 9, clue: 9, pixel: 9, elf: 9 }[r.type] || 8)), act: P };
   if (st === "mark") return { K: base, label: q.mi < n - 1 ? "next answer" : "type the scores", wait: ms(4.5), act: P };
   if (st === "score") {
     const g = H.remoteView().grid || [];

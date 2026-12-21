@@ -30,7 +30,7 @@ export const TYPES = {
     parse(c) { return c[0] && c[1] ? { q: c[0], a: c[1], note: c[2] || "" } : null; }
   },
   tune: {
-    title: "guess that tune", how: "pen and paper · you play the songs", unit: "songs", dur: 30, perItem: 45,
+    title: "guess that tune", how: "phones · you play the songs, teams type them", unit: "songs", dur: 30, perItem: 45,
     rules: "listen and write the song and the artist. a point for each. answers at the end of the round.",
     fields: [{ k: "a", label: "song – artist", wide: 1 }, { k: "note", label: "host note (e.g. start at 0:30)" }],
     help: "song – artist | host note (optional)", example: "Fairytale of New York – The Pogues | start at 0:20",
@@ -126,7 +126,7 @@ export function rulesText(r) {
   const s = sc(r), p = placesOf(s.places);
   switch (r.type) {
     case "paper": return "type your answers on your phone. " + pl(s.each) + " per right answer. answers at the end of the round.";
-    case "tune": return "listen and write the song and the artist. " + pl(s.each) + " for each. answers at the end of the round.";
+    case "tune": return "listen, then type the song and the artist on your phone. " + pl(s.each) + " for each. answers at the end of the round.";
     case "unique": return "type an answer no other team will think of. unique answers score " + s.each + ".";
     case "first": return "two things: tap the one that came first. " + pl(s.each) + " for every right answer.";
     case "map": return "drop a pin. closest pin gets " + placesText(p) + ".";
@@ -319,7 +319,7 @@ function freshShow() {
 }
 /* ---------- stages ---------- */
 function ensureTv() { if (S.phase !== "quiz") S.phase = "quiz"; const q = Q(); if (!q.started) q.started = Date.now(); }
-function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, rt: (S.quiz.rounds || []).length, how: r.type === "tune" ? "pen" : "phone" }; }
+function meta() { const q = Q(), r = round(); return { round: "round " + (q.r + 1) + " · " + r.title, n: q.ex ? "practice · no points" : (q.i + 1) + " / " + items(r).length, type: r.type, rt: (S.quiz.rounds || []).length, how: "phone" }; }
 // leaving a question that is open and not scored yet: close the phones and forget the half-collected answers
 function leave() {
   const q = Q(); if (!round()) return;
@@ -423,13 +423,19 @@ function detail(r, it, R) {
 }
 function startRound(k) {
   const q = Q(); q.r = k; q.i = -1; q.ex = false; q.stage = "intro"; q.mi = -1; q.review = false; ensureTv();
-  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, rt: (S.quiz.rounds || []).length, how: r.type === "tune" ? "pen" : "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
+  const r = round(); P2().setPrompt("idle", { round: "round " + (k + 1) + " · " + r.title, rules: rulesText(r), type: r.type, rt: (S.quiz.rounds || []).length, how: "phone", jok: jokersOn() && !r.tb && !roundPlayed(), ri: k });
   save(); renderHost();
 }
 function capPaper() {
-  const q = Q(), r = round(), it = item(), R = res(); if (!r || r.type !== "paper" || q.ex || !it || !R || R.pa) return;
+  const q = Q(), r = round(), it = item(), R = res(); if (!r || !PAPER(r.type) || q.ex || !it || !R || R.pa) return;
   R.pa = {}; R.pm = {};
-  Object.entries(liveAns()).forEach(([k, a]) => { const t = ansText(a); if (!t) return; R.pa[k] = t; const n = norm(t), m = norm(it.a); R.pm[k] = !!n && !!m && (n === m || (Math.min(n.length, m.length) >= 4 && (n.includes(m) || m.includes(n)))); });
+  const has = (n, m) => !!n && !!m && (n === m || (Math.min(n.length, m.length) >= 4 && (n.includes(m) || m.includes(n))));
+  const parts = String(it.a || "").split(/\s+[–—-]\s+/), song = norm(parts[0]), art = norm(parts.slice(1).join(" "));
+  Object.entries(liveAns()).forEach(([k, a]) => {
+    const t = ansText(a); if (!t) return; R.pa[k] = t; const n = norm(t);
+    if (r.type === "tune") R.pm[k] = (song && n.includes(song) ? 1 : 0) + (art && (n.includes(art) || art.split(" ").some(w => w.length >= 5 && n.includes(w))) ? 1 : 0);
+    else R.pm[k] = has(n, norm(it.a));
+  });
 }
 function ask(exStart) {
   const q = Q(), r = round(); if (!r) return;
@@ -451,6 +457,7 @@ function ask(exStart) {
   if (r.type !== "elf" && !q.ex && !q.seen[key()]) { q.seen[key()] = 1; maybeElf(); } else elfOff();
   if (phonesDown() && (PHONE(r.type))) P2().setPrompt("idle", Object.assign(m, { rules: "phones are off for this one: write your answer on paper." }));
   else if (r.type === "map") P2().setPrompt("map", Object.assign(m, { map: it.map, title: "where is " + it.q + "?" }));
+  else if (r.type === "tune") P2().setPrompt("text", Object.assign(m, { title: q.ex ? "practice song" : "song " + (q.i + 1) + ": what is it?", sub: q.ex ? "practice: type the song and the artist" : "type the song and the artist" }));
   else if (r.type === "paper") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: q.ex ? "practice: type any answer to try it out. no points" : "type your answer. it is marked at the end of the round" }));
   else if (r.type === "unique") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "only answers no other team gives will score" }));
   else if (r.type === "bluff") P2().setPrompt("text", Object.assign(m, { title: "write a fake answer", sub: it.q, keep: true }));
@@ -540,7 +547,7 @@ function reveal() {
     Object.entries(R.votes).forEach(([k, idx]) => { const o = R.options[idx]; if (o.truth) R.pts[k] = (R.pts[k] || 0) + s.find; else o.teams.forEach(t => { if (String(t) !== k) fooled[t] = (fooled[t] || 0) + 1; }); });
     Object.entries(fooled).forEach(([t, n]) => { R.pts[t] = (R.pts[t] || 0) + Math.min(s.cap, n) * s.fool; });
   }
-  if (r.type === "paper" && !q.ex) { capPaper(); P2().closePrompt(); }
+  if (PAPER(r.type) && !q.ex) { capPaper(); P2().closePrompt(); }
   if (BUZZ(r.type)) P2().closePrompt();
   q.stage = "reveal";
   if (!R.scored) { if (!q.ex && !R.jok) { R.base = Object.assign({}, R.pts || {}); jokerize(R.pts || (R.pts = {})); R.jok = 1; } R.logId = q.ex ? null : addPts(r.title + " " + (q.i + 1), R.pts); R.scored = true; }
@@ -775,7 +782,7 @@ function extrasHTML(q, r) {
     '<h4>jokers</h4><label class="switch"><input type="checkbox" id="qjoks"' + (jokersOn() ? ' checked' : '') + '><i></i>each team can play one joker for double points on a round</label>' +
     '</details>';
 }
-const phonePre = (r, k) => { if (r.type !== "paper") return null; const q = Q(); let any = false, n = 0; (r.items || []).forEach((_, i) => { const R = q.results[q.r + ":" + i]; if (R && R.pa && R.pa[k] != null) { any = true; if (R.pm && R.pm[k]) n++; } }); return any ? n : null; };
+const phonePre = (r, k) => { if (!PAPER(r.type)) return null; const q = Q(); let any = false, n = 0; (r.items || []).forEach((_, i) => { const R = q.results[q.r + ":" + i]; if (R && R.pa && R.pa[k] != null) { any = true; const v = R.pm && R.pm[k]; n += typeof v === "number" ? v : v ? 1 : 0; } }); return any ? n : null; };
 const botPre = (r, k) => { const p = phonePre(r, k); return p != null ? p : botPre0(r, k); };
 const botPre0 = (r, k) => PAPER(r.type) && window.BotPaper ? window.BotPaper(k, Q().r, (r.items || []).length * (r.type === "tune" ? 2 : 1)) : null;
 function gridHTML(r) {

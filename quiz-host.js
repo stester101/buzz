@@ -633,6 +633,10 @@ setInterval(() => {
     if (pe) pe.textContent = pl2 > 0 ? pl2 + "s left" + (q.pause ? " · paused" : "") : "time's up: move on when you're ready";
     return;
   }
+  if (r.type === "bluff" && q.stage === "ask") { // the real answer is not allowed as a fake: send it back at once
+    const it0 = item(), pid0 = ((S.live && S.live.prompt) || {}).id; q.bounced = q.bounced || {};
+    if (it0 && it0.a) Object.entries(liveAns()).forEach(([k, a]) => { const t = ansText(a); if (t && norm(t) === norm(it0.a) && !q.bounced[pid0 + ":" + k]) { q.bounced[pid0 + ":" + k] = 1; P2().sendBack(+k, "that is the real answer. write a fake one instead."); } });
+  }
   liveList(q, r);
   const dur = q.stage === "vote" ? voteDur(r) : askDur(r); if (!dur) return;
   const left = Math.ceil((q.t0 + dur * 1000 - (q.pause || Date.now())) / 1000);

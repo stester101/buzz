@@ -230,11 +230,12 @@ function patchPrompt(extra) {
   commit();
 }
 // send one team's answer back: it's deleted and their phone asks them to answer again
-function sendBack(team) {
+function sendBack(team, why) {
   const p = live().prompt; if (!p || !code) return;
   remove(R(code, "answers/" + p.id + "/" + team));
   const back = Object.assign({}, p.back || {}); back[team] = (back[team] || 0) + 1;
-  p.back = back; update(R(code, "prompt"), { back });
+  const whyMap = Object.assign({}, p.why || {}); if (why) whyMap[team] = why; else delete whyMap[team];
+  p.back = back; p.why = whyMap; update(R(code, "prompt"), { back, why: whyMap });
   delete (snap.answers[String(p.id)] || {})[team];
   commit();
 }

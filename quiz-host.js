@@ -451,7 +451,7 @@ function ask(exStart) {
   if (r.type !== "elf" && !q.ex && !q.seen[key()]) { q.seen[key()] = 1; maybeElf(); } else elfOff();
   if (phonesDown() && (PHONE(r.type))) P2().setPrompt("idle", Object.assign(m, { rules: "phones are off for this one: write your answer on paper." }));
   else if (r.type === "map") P2().setPrompt("map", Object.assign(m, { map: it.map, title: "where is " + it.q + "?" }));
-  else if (r.type === "paper") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "type your answer. the host marks it at the end of the round" }));
+  else if (r.type === "paper") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: q.ex ? "practice: type any answer to try it out. no points" : "type your answer. it is marked at the end of the round" }));
   else if (r.type === "unique") P2().setPrompt("text", Object.assign(m, { title: it.q, sub: "only answers no other team gives will score" }));
   else if (r.type === "bluff") P2().setPrompt("text", Object.assign(m, { title: "write a fake answer", sub: it.q, keep: true }));
   else if (r.type === "price") P2().setPrompt("number", Object.assign(m, { title: "how much is it?", sub: it.q, fmt: "money" }));

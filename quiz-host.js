@@ -545,7 +545,10 @@ function reveal() {
   q.stage = "reveal";
   if (!R.scored) { if (!q.ex && !R.jok) { R.base = Object.assign({}, R.pts || {}); jokerize(R.pts || (R.pts = {})); R.jok = 1; } R.logId = q.ex ? null : addPts(r.title + " " + (q.i + 1), R.pts); R.scored = true; }
   const answer = r.type === "map" ? it.q : r.type === "unique" ? null : r.type === "price" ? "£" + it.price.toFixed(2) : r.type === "elf" ? q.elf.shown + " elves" : r.type === "closest" ? fmtN(r, it, it.a) : r.type === "first" ? [it.a, it.b][firstIdx(it)] + " (" + yr([it.ya, it.yb][firstIdx(it)]) + ")" : it.a;
-  P2().patchPrompt(Object.assign({ pts: R.pts || {}, answer, open: false, detail: detail(r, it, R) }, r.type === "map" ? { reveal: { lat: it.lat, lon: it.lon, name: it.q } } : {}));
+  // phones hear 'answers closed' straight away but get the right answer and points only once the tv has had its reveal moment
+  const full = Object.assign({ pts: R.pts || {}, answer, open: false, detail: detail(r, it, R) }, r.type === "map" ? { reveal: { lat: it.lat, lon: it.lon, name: it.q } } : {});
+  if (q.ex || r.type === "paper") P2().patchPrompt(full);
+  else { P2().patchPrompt({ open: false }); const rq = q.r, ri = q.i, pid = ((S.live && S.live.prompt) || {}).id; setTimeout(() => { const c = Q(); if (c && c.r === rq && c.i === ri && ((S.live && S.live.prompt) || {}).id === pid) P2().patchPrompt(full); }, 3800); }
   save(); renderHost();
 }
 function firstBuzz() {
